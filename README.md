@@ -38,7 +38,7 @@ Save any slide, or the whole story as one video, in four sizes. Each size gets i
 
 In the wider sizes the video plays as one film: every shot pushes in slowly, the art melts into the next scene, and one line tracks progress.
 
-**Music.** Pick Upbeat (the default), Lo-fi, Synthwave or Ambient, and the page writes a track from your own numbers. Upbeat is bright and fast, and every new slide lands on a downbeat with a hit, a riser building into it. In each style your app sets the key, your busiest hour picks major or minor, your totals pick the chords and your months play the melody. So no two Wrappeds sound the same, and the music is yours to post. You can also add your own song (use one you have the rights to), or pick no music and add a trending sound inside Instagram or TikTok.
+**Music.** Pick one of three produced instrumentals: Feel-good pop (the default), Cinematic or Hip-hop. Each slide lasts exactly two bars of the track, so every new slide lands on the beat. The tracks were made for this project with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) (MIT licence), so they're free to post anywhere. They're in the `music/` folder. You can also add your own song (use one you have the rights to), or pick no music and add a trending sound inside Instagram or TikTok.
 
 On a phone, **Share** opens Instagram, WhatsApp, X and the rest directly.
 
