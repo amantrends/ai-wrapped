@@ -27,7 +27,16 @@ Works with Claude Code, Codex, ChatGPT, Claude, Gemini and DeepSeek. For Perplex
 | How you built it | Terminal, browser, images, web search: the features you used most |
 | Share card | Your persona and your year, ready to post |
 
-Every slide saves as a 1080 × 1920 image or video (the size Instagram and WhatsApp stories use). On a phone, **Share** opens Instagram, WhatsApp, X and the rest directly.
+Save any slide, or the whole story as one video, in four sizes:
+
+| Size | Fits |
+|---|---|
+| Story 9:16 (1080 × 1920) | Instagram and WhatsApp stories, Reels, TikTok, YouTube Shorts |
+| Instagram post 4:5 (1080 × 1350) | The Instagram feed |
+| Square 1:1 (1080 × 1080) | LinkedIn, Facebook |
+| X · YouTube 16:9 (1920 × 1080) | X, YouTube. Your edition, persona and top numbers sit beside the slides, with a progress bar |
+
+On a phone, **Share** opens Instagram, WhatsApp, X and the rest directly.
 
 ---
 

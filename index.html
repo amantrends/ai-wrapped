@@ -131,6 +131,7 @@ textarea{width:100%;min-height:150px;padding:14px;font-size:16px;resize:vertical
 .chip{display:inline-flex;align-items:center;gap:10px;position:relative}
 .chip input{position:absolute;opacity:0;width:1px;height:1px}
 .chip:has(input:checked){border-color:var(--ink)}
+.chip small{font:500 11px "JetBrains Mono",monospace;color:var(--mute)}
 .sw{width:14px;height:14px;border-radius:50%}
 .rowb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .msg{font-size:14px;margin:0}
@@ -226,9 +227,10 @@ footer.site{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 </section>
 <section>
 <h2><span>03</span>Share it</h2>
-<p>Stories size (1080 × 1920). On a phone, Share opens Instagram, WhatsApp, X and the rest directly. Videos record live: about 40 seconds for the whole story.</p>
+<p>Pick a size, then save or share. On a phone, Share opens Instagram, WhatsApp, X and the rest directly. The whole-story video records live in about 40 seconds.</p>
 <div id="post">
-<div class="rowb"><button class="go" id="shareCard">Share my card</button><button class="go" id="shareStory">Share story video</button></div>
+<div class="chipset" id="sizes" role="radiogroup" aria-label="Size"></div>
+<div class="rowb"><button class="go" id="shareCard">Share my card</button><button class="go" id="shareStory">Share the video</button></div>
 <div class="rowb"><button id="save">This slide · image</button><button id="vidOne">This slide · video</button><button id="vidAll">Whole story · video</button></div>
 </div>
 <p class="msg" id="smsg" role="status" style="margin-top:10px"></p>
@@ -716,7 +718,35 @@ async function textLayer(i){
   const sl=track.children[i].cloneNode(true);sl.querySelector('canvas').remove();sl.style.cssText='width:360px;height:640px;flex:none;background:transparent';wrap.append(sl);document.body.append(wrap);
   try{return await html2canvas(sl,{scale:3,backgroundColor:null,logging:false})}finally{wrap.remove()}
 }
-function frame(c,i,t,layer,fade,stillFrame){drawFx(c,1080,1920,FX[i],t,stillFrame);const a=fade?Math.min(1,t/.5):1,e=1-(1-a)**3;c.globalAlpha=e;c.drawImage(layer,0,(1-e)*30,1080,1920);c.globalAlpha=1}
+/* sizes: the slide is always drawn at 9:16, other sizes frame it with the year's details */
+const SIZES={story:[1080,1920,'Story · Reels · TikTok','9:16'],post:[1080,1350,'Instagram post','4:5'],square:[1080,1080,'Square · LinkedIn','1:1'],wide:[1920,1080,'X · YouTube','16:9']};
+let size='story';
+$('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<label class="chip"><input type="radio" name="size" value="${k}"${k===size?' checked':''}>${v[2]} <small>${v[3]}</small></label>`).join('');
+$('sizes').onchange=e=>size=e.target.value;
+const BASE=document.createElement('canvas');BASE.width=1080;BASE.height=1920;
+function frame(c,i,t,layer,fade,stillFrame,k=0,n=1,p=1){
+  const [W,H]=SIZES[size],b=H===1920?c:BASE.getContext('2d');
+  drawFx(b,1080,1920,FX[i],t,stillFrame);const a=fade?Math.min(1,t/.5):1,e=1-(1-a)**3;b.globalAlpha=e;b.drawImage(layer,0,(1-e)*30,1080,1920);b.globalAlpha=1;
+  if(b!==c)dress(c,W,H,k,n,p)}
+function dress(c,W,H,k,n,p){
+  const a=acc(),ink='#EFEAE0',mute='#9A958C',wide=W>H,pad=wide?64:H>W?56:48,ch=H-2*pad,cw=ch*9/16,x=wide?Math.round(W*.08):(W-cw)/2,ed=edition(D);
+  const txt=(s,f,col,X,Y,al='left',ls='0px',max=1e4)=>{c.font=f;let z=parseFloat(f.match(/(\d+)px/)[1]);while(c.measureText(s).width>max&&z>12){z-=2;c.font=f.replace(/\d+px/,z+'px')}c.fillStyle=col;c.textAlign=al;c.letterSpacing=ls;c.fillText(s,X,Y);c.letterSpacing='0px'};
+  c.fillStyle='#0B0B0C';c.fillRect(0,0,W,H);
+  const g=c.createRadialGradient(x+cw/2,H/2,0,x+cw/2,H/2,Math.max(W,H)*.6);g.addColorStop(0,a+'30');g.addColorStop(1,a+'00');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.beginPath();c.roundRect(x,pad,cw,ch,22);c.clip();c.drawImage(BASE,x,pad,cw,ch);c.restore();
+  c.strokeStyle='rgba(239,234,224,.16)';c.lineWidth=2;c.beginPath();c.roundRect(x,pad,cw,ch,22);c.stroke();
+  if(!wide){ // narrow frames: the details run up the margins
+    c.save();c.translate(x/2,H/2);c.rotate(-Math.PI/2);txt(`MY AI WRAPPED · ${D.year} · ${ed.toUpperCase()}`,'500 22px "JetBrains Mono"',a,0,8,'center','4px',H-80);c.restore();
+    c.save();c.translate(W-x/2,H/2);c.rotate(Math.PI/2);txt(`MAKE YOURS · ${SITE}`,'500 22px "JetBrains Mono"',ink,0,8,'center','4px',H-80);c.restore();return}
+  const L=x+cw+120,R=W-110,Wd=R-L,cc=['claude-code','codex','sample'].includes(D.src);
+  txt(`MY AI WRAPPED · ${D.year}`,'500 24px "JetBrains Mono"',a,L,190,'left','5px',Wd);
+  txt(ed,'400 150px "Instrument Serif"',ink,L,340,'left','0px',Wd);
+  txt(persona(D),'italic 400 64px "Instrument Serif"',a,L,430,'left','0px',Wd);
+  const st=[[(D.est?'≈':'')+short(D.tokens.total||D.sessions),D.unit],[short(D.active),'days with AI'],[short(D.sessions),cc?'sessions':'chats']].filter((v,i)=>v[0]!=='0'&&!(i===2&&D.unit==='chats'));
+  st.forEach(([v,l],i)=>{const X=L+i*Wd/3;txt(v,'600 76px "Inter Tight"',ink,X,600,'left','0px',Wd/3-20);txt(l.toUpperCase(),'500 19px "JetBrains Mono"',mute,X,640,'left','3px',Wd/3-20)});
+  if(n>1){const gap=8,sw=(Wd-gap*(n-1))/n;for(let j=0;j<n;j++){c.fillStyle='rgba(239,234,224,.16)';c.fillRect(L+j*(sw+gap),780,sw,4);c.fillStyle=j<k?ink:a;if(j<=k)c.fillRect(L+j*(sw+gap),780,j<k?sw:sw*Math.min(1,p),4)}
+    txt(`${String(k+1).padStart(2,'0')} / ${n}`,'500 20px "JetBrains Mono"',mute,L,830,'left','3px')}
+  txt('Make yours →','500 26px "JetBrains Mono"',mute,L,H-120,'left','1px');txt(SITE,'500 26px "JetBrains Mono"',ink,L+c.measureText('Make yours → ').width+8,H-120,'left','1px')}
 const caption=()=>`My ${D.year} with ${edition(D)}: ${D.est?'≈':''}${short(D.tokens.total||D.sessions)} ${D.unit}. ${persona(D)}. Make yours: https://${SITE} #AIWrapped`;
 function socials(){const t=encodeURIComponent(caption()),u=encodeURIComponent('https://'+SITE);
   $('sx').href=`https://twitter.com/intent/tweet?text=${t}`;$('sli').href=`https://www.linkedin.com/sharing/share-offsite/?url=${u}`;$('swa').href=`https://wa.me/?text=${t}`;$('sth').href=`https://www.threads.net/intent/post?text=${t}`;$('sfb').href=`https://www.facebook.com/sharer/sharer.php?u=${u}`}
@@ -732,23 +762,24 @@ async function deliver(blob,name,kind,share){
   msg(sm,saved?`Saved ${name}.${share?' Now pick a site below and attach it, or post it from the Instagram or TikTok app.':''}`:kind==='video'?'Open the video menu (⋮) or long-press to save it.':'Right-click or long-press the image to save it.')
 }
 async function job(fn){if(busy)return;if(!window.html2canvas){msg($('smsg'),'The image tool did not load. Reload the page and try again.',true);return}
-  const btns=[...document.querySelectorAll('#post button')];busy=true;btns.forEach(b=>b.disabled=true);
+  const btns=[...document.querySelectorAll('#post button,#post input')];busy=true;btns.forEach(b=>b.disabled=true);
   try{await fontsReady();measure();await fn()}catch(e){msg($('smsg'),'Could not make it: '+e.message,true)}finally{busy=false;btns.forEach(b=>b.disabled=false)}}
-const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const layer=await textLayer(i),cv=document.createElement('canvas');cv.width=1080;cv.height=1920;frame(cv.getContext('2d'),i,2.5,layer,false,true);
-  await deliver(await new Promise(r=>cv.toBlob(r,'image/png')),`my-ai-wrapped-${i+1}.png`,'img',share)});
+const tag=()=>size==='story'?'':'-'+size;
+const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const layer=await textLayer(i),cv=document.createElement('canvas');[cv.width,cv.height]=SIZES[size];frame(cv.getContext('2d'),i,2.5,layer,false,true);
+  await deliver(await new Promise(r=>cv.toBlob(r,'image/png')),`my-ai-wrapped-${i+1}${tag()}.png`,'img',share)});
 const record=(list,dur,share)=>job(async()=>{
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('this browser cannot record video. Try Chrome or Safari.');
   const sm=$('smsg'),layers=[];for(const i of list){msg(sm,`Preparing slide ${layers.length+1} of ${list.length}…`);layers.push(await textLayer(i))}
   const mime=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
+  const [W,H]=SIZES[size],cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
   const c=cv.getContext('2d'),rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);
-  frame(c,list[0],0,layers[0],true,false);rec.start(250);const t0=performance.now(),total=list.length*dur;
+  frame(c,list[0],0,layers[0],true,false,0,list.length,0);rec.start(250);const t0=performance.now(),total=list.length*dur;
   await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000,k=Math.floor(t/dur);if(k>=list.length)return res();const lt=t-k*dur;
-    frame(c,list[k],lt,layers[k],true,false);if(lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,1080,1920)}
+    frame(c,list[k],lt,layers[k],true,false,k,list.length,lt/dur);if(lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}
     msg(sm,`Recording… ${Math.ceil(total-t)} s left. Keep this tab open.`);requestAnimationFrame(step)};step()});
   rec.stop();await stopped;cv.remove();
-  const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),list.length>1?`my-ai-wrapped-story.${ext}`:`my-ai-wrapped-${list[0]+1}.${ext}`,'video',share);
+  const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),list.length>1?`my-ai-wrapped-video${tag()}.${ext}`:`my-ai-wrapped-${list[0]+1}${tag()}.${ext}`,'video',share);
   if(ext==='webm')msg(sm,$('smsg').textContent+' This browser saves .webm; Instagram wants .mp4, so record in Chrome 126+ or Safari for that.')});
 const all=()=>[...Array(N).keys()];
 $('shareCard').onclick=()=>shoot(N-1,true);$('shareStory').onclick=()=>record(all(),3.4,true);
