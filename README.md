@@ -38,7 +38,7 @@ Save any slide, or the whole story as one video, in four sizes. Each size gets i
 
 In the wider sizes the video plays as one film: every shot pushes in slowly, the art melts into the next scene, and one line tracks progress.
 
-**Music.** Pick Lo-fi, Synthwave or Ambient, and the page writes a track from your own numbers: your app sets the key, your busiest hour picks major or minor, your totals pick the chords and your months play the melody. So no two Wrappeds sound the same, and the music is yours to post. You can also add your own song (use one you have the rights to), or pick no music and add a trending sound inside Instagram or TikTok.
+**Music.** Pick Upbeat (the default), Lo-fi, Synthwave or Ambient, and the page writes a track from your own numbers. Upbeat is bright and fast, and every new slide lands on a downbeat with a hit, a riser building into it. In each style your app sets the key, your busiest hour picks major or minor, your totals pick the chords and your months play the melody. So no two Wrappeds sound the same, and the music is yours to post. You can also add your own song (use one you have the rights to), or pick no music and add a trending sound inside Instagram or TikTok.
 
 On a phone, **Share** opens Instagram, WhatsApp, X and the rest directly.
 
