@@ -428,6 +428,9 @@ if __name__ == "__main__":
     apps = {"claude-code": (scan, ROOT), "codex": (scan_codex, CODEX)}
     template = os.path.join(HERE, "index.html")
     template = open(template).read() if os.path.exists(template) else None
+    vendor = os.path.join(HERE, "vendor", "mediabunny.js")
+    if template and os.path.exists(vendor):  # inline the video encoder so the page made on disk still exports smooth video
+        template = template.replace('<script src="vendor/mediabunny.js"></script>', "<script>" + open(vendor).read() + "</script>", 1)
     made = []
     for app, (fn, where) in apps.items():
         if a.app not in ("all", app) or not os.path.isdir(where):

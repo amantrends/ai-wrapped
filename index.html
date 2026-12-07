@@ -253,6 +253,7 @@ footer.site{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 <footer class="band site"><div class="in">Fan-made and open source. Not affiliated with Anthropic, OpenAI, Google, DeepSeek or Perplexity. Your data stays on your device. <a href="https://github.com/amantrends/ai-wrapped" target="_blank" rel="noopener">GitHub</a> · <a href="https://buymeacoffee.com/amantrends" target="_blank" rel="noopener">Buy me a coffee</a></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="vendor/mediabunny.js"></script>
 <script>
 {
 const AIS={claude:'Claude',chatgpt:'ChatGPT',codex:'Codex',gemini:'Gemini',deepseek:'DeepSeek',perplexity:'Perplexity'};
@@ -817,30 +818,46 @@ const tag=()=>size==='story'?'':'-'+size;
 const sheet=()=>{const cv=document.createElement('canvas');[cv.width,cv.height]=SIZES[size];return cv};
 const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const L=await textLayer(i),cv=sheet(),c=cv.getContext('2d');frame(c,L,2.5,false,true);if(size!=='story')overlay(c,null,L.fx.light);
   await deliver(await new Promise(r=>cv.toBlob(r,'image/png')),`my-ai-wrapped-${i+1}${tag()}.png`,'img',share)});
+// Every frame is drawn and encoded at its exact time, so a slow phone or a hidden tab can't drop frames,
+// and the music sits on the picture to the sample. Returns null where the browser can't encode MP4 (H.264 + AAC).
+async function encodeFile(cv,paint,total,buf,start,sm){const FPS=30,MB=window.MB;
+  if(!window.VideoEncoder||!MB||!await MB.canEncodeVideo('avc',{width:cv.width,height:cv.height,bitrate:6e6}))return null;
+  if(buf&&!await MB.canEncodeAudio('aac',{numberOfChannels:2,sampleRate:buf.sampleRate}))return null;
+  // the AAC encoder puts 2112 samples (44 ms at 48 kHz) of start-up padding before the music and players play it, so the picture holds that long
+  const D=buf?2112/48e3:0,out=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()}),vs=new MB.CanvasSource(cv,{codec:'avc',bitrate:6e6,keyFrameInterval:2});
+  out.addVideoTrack(vs,{frameRate:FPS});let as=null;if(buf){as=new MB.AudioBufferSource({codec:'aac',bitrate:192e3});out.addAudioTrack(as)}
+  await out.start();
+  if(as){const o=new OfflineAudioContext(2,Math.ceil(total*buf.sampleRate),buf.sampleRate);play(o,o.destination,0,total,buf,start);await as.add(await o.startRendering())}
+  const n=Math.round((total+D)*FPS);for(let f=0;f<n;f++){paint(Math.max(0,f/FPS-D));await vs.add(f/FPS,1/FPS);if(f%15===0)msg(sm,`Making your video… ${Math.round(f*100/n)}%`)}
+  await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'})}
 const record=(list,dur,share)=>{const ac=music==='none'||(music==='own'&&!ownBuf)?null:actx(),tr=TRACKS[music];  // audio starts inside the click, or browsers keep it muted
   if(tr)dur=list.length>1?tr.slide:Math.max(1,Math.round(5/tr.slide))*tr.slide;  // slides last whole bars of the track
   return job(async()=>{
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('this browser cannot record video. Try Chrome or Safari.');
   const sm=$('smsg'),buf=ac?await songBuf(music):null,layers=[];for(const i of list){msg(sm,`Preparing slide ${layers.length+1} of ${list.length}…`);layers.push(await textLayer(i))}
   const film=size!=='story',cv=sheet(),W=cv.width,H=cv.height,c=cv.getContext('2d'),B=sheet(),b=B.getContext('2d');
+  const total=list.length*dur,X=.7,name=list.length>1?`my-ai-wrapped-video${tag()}`:`my-ai-wrapped-${list[0]+1}${tag()}`;
+  // film sizes: a slow push-in on every shot and a cross-fade between shots, so it plays as one film, not a deck
+  const shot=(x,k,lt,fade,ta=1,art=true)=>{if(film){const s=1+.035*Math.min(1,lt/dur);x.save();x.translate(W/2,H/2);x.scale(s,s);x.translate(-W/2,-H/2)}frame(x,layers[k],lt,fade,false,ta,art);if(film)x.restore()};
+  const paint=t=>{const k=Math.min(list.length-1,Math.floor(t/dur)),lt=t-k*dur;
+    if(film&&k>0&&lt<X){const a=lt/X;shot(c,k-1,dur+lt,false,0);shot(b,k,lt,true,0);c.globalAlpha=a;c.drawImage(B,0,0);c.globalAlpha=1;  // art blends, words hand over: old out, then new in
+      shot(c,k-1,dur+lt,false,Math.max(0,1-2*a),false);shot(c,k,lt,true,Math.max(0,2*a-1),false)}
+    else{shot(c,k,lt,true);if(!film&&lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}}
+    if(film)overlay(c,t/total,layers[k].fx.light)};
+  const file=await encodeFile(cv,paint,total,buf,tr?.start||0,sm);
+  if(file)return deliver(file,name+'.mp4','video',share);
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('this browser cannot record video. Try Chrome or Safari.');
+  // older browsers: record in real time (smooth only while this tab stays in front)
   cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
   const tracks=cv.captureStream(30).getVideoTracks();let bus=null;
   if(ac){const dest=ac.createMediaStreamDestination();bus=ac.createGain();bus.connect(dest);tracks.push(...dest.stream.getAudioTracks())}
   const mime=[...(ac?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus']:[]),'video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);
-  const total=list.length*dur,X=.7;
-  // film sizes: a slow push-in on every shot and a cross-fade between shots, so it plays as one film, not a deck
-  const shot=(x,k,lt,fade,ta=1,art=true)=>{if(film){const s=1+.035*Math.min(1,lt/dur);x.save();x.translate(W/2,H/2);x.scale(s,s);x.translate(-W/2,-H/2)}frame(x,layers[k],lt,fade,false,ta,art);if(film)x.restore()};
   shot(c,0,0,true);rec.start(250);if(ac)play(ac,bus,ac.currentTime+.03,total,buf,tr?.start||0);const t0=performance.now()+(ac?60:0);  // the recorder takes about 60 ms to hear the music: hold the picture so hits land on the change
-  await new Promise(res=>{const step=()=>{const t=Math.max(0,(performance.now()-t0)/1000),k=Math.floor(t/dur);if(k>=list.length)return res();const lt=t-k*dur;
-    if(film&&k>0&&lt<X){const a=lt/X;shot(c,k-1,dur+lt,false,0);shot(b,k,lt,true,0);c.globalAlpha=a;c.drawImage(B,0,0);c.globalAlpha=1;  // art blends, words hand over: old out, then new in
-      shot(c,k-1,dur+lt,false,Math.max(0,1-2*a),false);shot(c,k,lt,true,Math.max(0,2*a-1),false)}
-    else{shot(c,k,lt,true);if(!film&&lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}}
-    if(film)overlay(c,t/total,layers[k].fx.light);
+  await new Promise(res=>{const step=()=>{const t=Math.max(0,(performance.now()-t0)/1000);if(t>=total)return res();paint(t);
     msg(sm,`Recording… ${Math.ceil(total-t)} s left. Keep this tab open.`);requestAnimationFrame(step)};step()});
   rec.stop();await stopped;cv.remove();bus?.disconnect();
-  const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),list.length>1?`my-ai-wrapped-video${tag()}.${ext}`:`my-ai-wrapped-${list[0]+1}${tag()}.${ext}`,'video',share);
+  const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),name+'.'+ext,'video',share);
   if(ext==='webm')msg(sm,$('smsg').textContent+' This browser saves .webm; Instagram wants .mp4, so record in Chrome 126+ or Safari for that.')})};
 const all=()=>[...Array(N).keys()];
 $('shareCard').onclick=()=>shoot(N-1,true);$('shareStory').onclick=()=>record(all(),3.4,true);
