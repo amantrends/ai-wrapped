@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Wrapped</title>
+<script>/* on GitHub Pages, localhost and offline copies the page locks itself down: it can only load its own files, two font/script CDNs, and talk to nothing else */
+if(location.protocol==='file:'||/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'";document.head.prepend(m)}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet luxury for builders: few words, exact numbers, an italic aside
+   IDEA a year-in-review printed as generative data art, one artwork per slide
+   PICTURE a sunflower of your days, a tree of your weeks, ridgelines of your months, a dot-wave of tokens, tracking boxes on your topics, release cards, text loaders
+   COLOUR ink black and warm paper, sage, teal, ochre, mist, one brand accent per AI
+   TYPE Instrument Serif for headlines and numbers, Inter Tight for text, JetBrains Mono for labels
+   LAYOUT laptop: card left (sticky), steps right; phone: title, card, steps */
+:root{color-scheme:light dark;--bg:light-dark(#F7F4EE,#0B0B0C);--ink:light-dark(#151515,#EFEAE0);--mute:light-dark(#66625B,#9A958C);--line:light-dark(#E2DDD3,#232326);--field:light-dark(#EFEAE1,#141416)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+header h1{font:400 clamp(48px,7vw,84px)/.95 "Instrument Serif",serif;letter-spacing:-.02em;margin:0 0 14px}
+header h1 i{color:var(--acc)}
+header p{margin:0;max-width:56ch;font-size:17px;color:var(--mute)}
+.work{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:start}
+.stage{position:sticky;top:20px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+.phone{width:min(370px,100%);margin-inline:auto;container-type:inline-size}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:9/16;border-radius:22px;scrollbar-width:none;outline:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.track::-webkit-scrollbar{display:none}
+
+/* slides */
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:6.5cqw 7cqw 7cqw;background:#0B0B0C;color:#EFEAE0;font-family:"Inter Tight",sans-serif}
+.slide.lt{background:#ECE6D8;color:#151515}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;font:500 2.6cqw/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.top>span:last-child{opacity:.55}
+.brand{display:flex;align-items:center;gap:1.8cqw;font:500 3.6cqw/1 "Inter Tight",sans-serif;letter-spacing:0;text-transform:none}
+.brand i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--acc)}
+.brand img{height:5.4cqw;max-width:28cqw;object-fit:contain}
+.sb{position:relative;flex:1;display:flex;flex-direction:column;gap:3cqw;padding-top:3cqw}
+.art{flex:1;min-height:14cqw}
+.kick{font:500 2.5cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;margin:0;opacity:.55}
+.h1{font:400 11.5cqw/.94 "Instrument Serif",serif;letter-spacing:-.015em;margin:0}
+.h1 i,.it{font-style:italic}
+.hero{font:400 30cqw/.82 "Instrument Serif",serif;letter-spacing:-.035em;margin:0}
+.accent{color:var(--acc)}
+.txt{font:400 3.7cqw/1.45 "Inter Tight",sans-serif;margin:0;opacity:.72}
+.rule{height:1px;background:currentColor;opacity:.18}
+.trio,.quad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw}
+.quad{grid-template-columns:repeat(2,minmax(0,1fr));gap:3.4cqw 4cqw}
+.trio b,.quad b{display:block;font:400 8cqw/1 "Instrument Serif",serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.trio span,.quad span{font:500 2.3cqw/1.4 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw 4cqw;font:500 2.5cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.minis div{display:flex;justify-content:space-between;gap:2cqw;border-top:1px solid rgba(239,234,224,.12);padding-top:1.6cqw}
+.minis span{opacity:.5}
+.card{background:rgba(239,234,224,.045);border:1px solid rgba(239,234,224,.08);border-radius:2.6cqw;padding:3cqw}
+.slot{display:block}
+.strip{height:2.2cqw;margin-top:1.6cqw}
+.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ed div{padding:3.2cqw 0;border-top:1px solid rgba(21,21,21,.14)}
+.ed div:nth-child(even){padding-left:4cqw;border-left:1px solid rgba(21,21,21,.14)}
+.ed div:nth-child(odd){padding-right:4cqw}
+.ed b{display:block;font:400 11.5cqw/1 "Instrument Serif",serif;letter-spacing:-.02em}
+.ed span{font:500 2.3cqw/1.4 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.mlist div{display:grid;grid-template-columns:10cqw minmax(0,1fr) 19cqw;align-items:center;gap:2cqw;padding:2.3cqw 0;border-top:1px solid rgba(21,21,21,.12)}
+.mlist span{font:500 2.4cqw "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+.mlist b{font:400 6cqw/1 "Instrument Serif",serif;font-weight:400;overflow-wrap:anywhere}
+.mlist b i{opacity:.5}
+.mlist .strip{margin:0}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
+.cards2 .pix{height:12cqw;margin-bottom:2.4cqw;border-radius:1.4cqw;background:rgba(0,0,0,.45)}
+.cards2 b{display:block;font:600 3.6cqw/1.2 "Inter Tight",sans-serif;overflow-wrap:anywhere}
+.cards2 span{display:block;font:500 2.2cqw/1.4 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.5;margin-top:.8cqw}
+.btns{display:flex;gap:2.4cqw;align-items:center;margin-top:2.2cqw;font:500 2.5cqw/1 "Inter Tight",sans-serif}
+.btns em{font-style:normal;background:#EFEAE0;color:#0B0B0C;padding:1cqw 2.2cqw;border-radius:1.2cqw}
+.btns u{color:var(--acc);text-decoration:none}
+.spins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}
+.spins .card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.4cqw 2cqw}
+.spins .spin{width:100%;height:7.5cqw}
+.spins span{font:500 2.5cqw/1.3 "JetBrains Mono",monospace;opacity:.75;margin-top:1.2cqw;overflow-wrap:anywhere}
+.pill{align-self:center;text-align:center;font:500 2.2cqw/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(239,234,224,.16);border-radius:9cqw;padding:1.8cqw 3.4cqw;margin:0;opacity:.8;background:rgba(239,234,224,.04)}
+.chat{display:flex;flex-direction:column;gap:2cqw}
+.me{align-self:flex-end;max-width:80%;background:var(--acc);color:#0B0B0C;padding:2.4cqw 3.4cqw;border-radius:4cqw 4cqw 1cqw 4cqw;font:500 4.4cqw/1.25 "Inter Tight",sans-serif}
+.me small{display:block;font:500 2.1cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-top:.8cqw}
+.me.sm{background:rgba(239,234,224,.07);color:inherit;font-size:3.5cqw;border:1px solid rgba(239,234,224,.08)}
+.me.sm b{font:400 5.4cqw/1 "Instrument Serif",serif;margin-right:1cqw}
+.ai{align-self:flex-start;width:19cqw;background:rgba(239,234,224,.07);border:1px solid rgba(239,234,224,.08);border-radius:4cqw 4cqw 4cqw 1cqw;padding:2.2cqw}
+.ai .slot{height:4cqw}
+.term{background:rgba(239,234,224,.035);border:1px solid rgba(239,234,224,.09);border-radius:2.6cqw;overflow:hidden}
+.term .tb{display:flex;gap:1.4cqw;align-items:center;padding:2cqw 2.6cqw;border-bottom:1px solid rgba(239,234,224,.07);font:500 2.3cqw "JetBrains Mono",monospace}
+.term .tb i{width:2cqw;height:2cqw;border-radius:50%;background:rgba(239,234,224,.18)}
+.term .tb i:first-child{background:var(--acc)}
+.term .tb span{margin-inline:auto;opacity:.5}
+.termslot{height:34cqw;margin:2.4cqw 3cqw}
+
+/* page */
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.pager{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pager i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.pager i.cur{background:var(--ink);width:18px;border-radius:3px}
+button,.chip{font:500 15px/1 "Inter Tight",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover,.chip:hover{border-color:var(--mute)}
+button:focus-visible,.chip:focus-within,textarea:focus-visible,.drop:focus-within,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+.round{width:44px;padding:0}
+.steps{display:grid;gap:44px}
+.steps h2{font:400 32px/1.05 "Instrument Serif",serif;margin:0 0 14px}
+.steps h2 span{font:500 13px "JetBrains Mono",monospace;color:var(--mute);margin-right:12px;vertical-align:middle;letter-spacing:.1em}
+.steps p{margin:0 0 10px;color:var(--mute);max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--field)}
+.panel ol{margin:0 0 12px;padding-left:20px}
+.panel li{margin-bottom:6px}
+code{font:13px "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.drop{display:grid;place-items:center;text-align:center;border:1px dashed var(--mute);border-radius:16px;padding:26px 16px;cursor:pointer;margin-top:12px;position:relative}
+.drop.over{border-color:var(--acc);background:var(--field)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+pre,textarea{font:13px/1.5 "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+pre{margin:0 0 10px;padding:14px;max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;min-height:150px;padding:14px;font-size:16px;resize:vertical}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:10px;position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip:has(input:checked){border-color:var(--ink)}
+.sw{width:14px;height:14px;border-radius:50%}
+.rowb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{font-size:14px;margin:0}
+.msg.bad{color:light-dark(#b3261e,#ff8a80)}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+.field label{font-weight:500}
+.field input[type=text]{font:16px "Inter Tight",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:14em}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.ask{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 12px;font:13px/1.55 "JetBrains Mono",monospace}
+.ask span{flex:1}
+.ask button{min-height:36px;padding:0 14px;font-size:13px;flex:none}
+.panel h3{font:600 15px/1.3 "Inter Tight",sans-serif;margin:16px 0 6px}
+.panel h3:first-child{margin-top:0}
+.panel p{font-size:15px}
+a{color:inherit}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:500 15px/1 "Inter Tight",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line)}
+a.btn.go{background:var(--acc);color:#0B0B0C;border-color:var(--acc)}
+.social{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.social a.btn,.social button{min-height:38px;font-size:14px;padding:0 14px}
+.hint{font-size:13px!important;margin-top:10px!important}
+.privacy{border-left:2px solid var(--acc);padding:2px 0 2px 16px;margin-top:20px;font-size:14px}
+.privacy ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+.privacy li{margin-bottom:4px}
+.linkbtn{min-height:0;padding:0;border:0;background:none;text-decoration:underline;color:inherit;font-size:inherit}
+.toplinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.coffee{display:grid;grid-template-columns:110px minmax(0,1fr);gap:22px;align-items:center;border:1px solid var(--line);border-radius:22px;padding:24px;background:var(--field)}
+.coffee canvas{width:110px;height:110px}
+.coffee h2 i{color:var(--acc)}
+.coffee p{margin:0 0 14px}
+#shot img,#shot video{display:block;width:min(220px,100%);border-radius:12px;margin-top:12px;border:1px solid var(--line)}
+footer.site{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+</style>
+</head>
+<body data-skin="claude">
+<header class="band"><div class="in">
+<h1>My AI <i>Wrapped</i></h1>
+<p>Your year with AI, printed as data art. Works with Claude Code, Codex, ChatGPT, Claude, Gemini, DeepSeek, and any AI that remembers you. Nothing leaves your device.</p>
+<div class="toplinks"><a class="btn" href="https://github.com/amantrends/ai-wrapped" target="_blank" rel="noopener">Open source on GitHub</a><a class="btn go" href="https://buymeacoffee.com/amantrends" target="_blank" rel="noopener">☕ Buy me a coffee</a></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="in work">
+<div class="stage">
+<div class="phone"><div class="track" id="track" tabindex="0" aria-label="Wrapped slides"></div></div>
+<div class="nav"><button class="round" id="prev" aria-label="Previous slide">&larr;</button><div class="pager" id="pager"></div><button class="round" id="next" aria-label="Next slide">&rarr;</button></div>
+<p class="note" id="sample">Sample data. Load yours to swap it in.</p>
+</div>
+
+<div class="steps">
+<section>
+<h2><span>01</span>Get your data</h2>
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" aria-selected="true" data-t="cc">Claude Code</button>
+<button role="tab" aria-selected="false" data-t="cx">Codex</button>
+<button role="tab" aria-selected="false" data-t="gpt">ChatGPT</button>
+<button role="tab" aria-selected="false" data-t="cl">Claude</button>
+<button role="tab" aria-selected="false" data-t="gem">Gemini</button>
+<button role="tab" aria-selected="false" data-t="ds">DeepSeek</button>
+<button role="tab" aria-selected="false" data-t="any">Any other AI</button>
+</div>
+<div class="panel" id="p-cc">
+<h3>Easiest: ask Claude Code to do it</h3>
+<p>Paste this into Claude Code. It downloads the open-source script, checks it, runs it, and opens your slides. Exact numbers, straight from your own logs.</p>
+<div class="ask"><span>Make my AI Wrapped: clone https://github.com/amantrends/ai-wrapped into ~/ai-wrapped, read wrapped.py to check it only reads my local logs and makes no network calls, then run python3 wrapped.py there and open the page it makes.</span><button data-copy>Copy</button></div>
+<h3>Or do it yourself</h3>
+<ol><li>Save the script.</li><li>In Terminal, run <code>python3 wrapped.py</code>. It writes <code>my-ai-wrapped-<span class="yr"></span>-claude-code.json</code>.</li><li>Drop that file below.</li></ol>
+<div class="rowb"><button class="go" id="getpy">Save wrapped.py</button><button id="copypy">Copy script</button><p class="msg" id="pymsg" role="status"></p></div>
+</div>
+<div class="panel" id="p-cx" hidden>
+<h3>Easiest: ask Codex to do it</h3>
+<p>Paste this into Codex (app or CLI). Same script: it reads Codex's own logs on your computer.</p>
+<div class="ask"><span>Make my AI Wrapped: clone https://github.com/amantrends/ai-wrapped into ~/ai-wrapped, read wrapped.py to check it only reads my local logs and makes no network calls, then run python3 wrapped.py there and open the page it makes.</span><button data-copy>Copy</button></div>
+<h3>Or do it yourself</h3>
+<ol><li>Save <code>wrapped.py</code> from the Claude Code tab.</li><li>Run <code>python3 wrapped.py --app codex</code>.</li><li>Drop <code>my-ai-wrapped-<span class="yr"></span>-codex.json</code> below.</li></ol>
+</div>
+<div class="panel" id="p-gpt" hidden><ol><li>In ChatGPT, open <b>Settings → Data controls → Export data</b>, then <b>Confirm export</b>.</li><li>OpenAI emails you a link (minutes, sometimes a day). Click <b>Download data export</b>.</li><li>Drop the .zip below as it is. No need to unzip.</li></ol><p>ChatGPT exports don't include token counts, so we estimate them (about 4 letters per token).</p></div>
+<div class="panel" id="p-cl" hidden><ol><li>On claude.ai, open <b>Settings → Privacy → Export data</b>.</li><li>Click the link in the email from Anthropic and download the .zip.</li><li>Drop the .zip below as it is.</li></ol><p>Tokens are estimated (about 4 letters per token).</p></div>
+<div class="panel" id="p-gem" hidden><ol><li>Open <a href="https://takeout.google.com" target="_blank" rel="noopener">takeout.google.com</a> and click <b>Deselect all</b>.</li><li>Tick <b>My Activity</b>. Click <b>All activity data included</b>, pick only <b>Gemini Apps</b>, then OK.</li><li>Click <b>Multiple formats</b> and set Activity records to <b>JSON</b>.</li><li><b>Next step → Create export</b>. Download the .zip from Google's email.</li><li>Drop the .zip below as it is.</li></ol><p>Google keeps your prompts, not whole chats, so Gemini Wraps focus on what you asked and when.</p></div>
+<div class="panel" id="p-ds" hidden><ol><li>On chat.deepseek.com, click your profile (bottom left) → <b>Settings → Data → Export data</b>.</li><li>Download the file.</li><li>Drop it below (.zip or .json).</li></ol><p>New: if DeepSeek changes its format and this fails, use "Any other AI".</p></div>
+<div class="panel" id="p-any" hidden><p>Perplexity, Grok, Copilot, Meta AI, Mistral, or a chat app without exports: paste this into it (memory on), then paste its reply below. Its numbers are its own estimates.</p><pre id="prompt"></pre><button class="go" id="copyp">Copy prompt</button></div>
+<label class="drop" id="drop"><input type="file" id="file" accept=".json,.zip,application/json,application/zip" multiple><span><b>Drop your file here</b><br><span style="color:var(--mute)">.zip or .json. Read inside this page, never uploaded.</span></span></label>
+<details><summary>Paste JSON instead</summary><textarea id="json" spellcheck="false" aria-label="Paste JSON"></textarea><div class="rowb"><button class="go" id="make">Make my Wrapped</button></div></details>
+<p class="msg" id="msg" role="status"></p>
+<div class="privacy"><b>Private by design</b><ul><li>Your file is read inside this page and never uploaded. There is no server to send it to.</li><li>No sign-up, no cookies, no tracking.</li><li>This browser keeps your last Wrapped so a refresh doesn't lose it. <button class="linkbtn" id="forget">Forget it now</button></li><li>Every line of code is open: <a href="https://github.com/amantrends/ai-wrapped" target="_blank" rel="noopener">github.com/amantrends/ai-wrapped</a></li></ul></div>
+</section>
+<section>
+<h2><span>02</span>Make it yours</h2>
+<div class="chipset" id="chips"></div>
+<div class="field"><label for="nm">Name</label><input type="text" id="nm" maxlength="20" placeholder="Your name"></div>
+<div class="field"><label for="logo">Your logo or photo</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button id="nologo" hidden>Remove</button></div>
+<label class="chk"><input type="checkbox" id="hide"> Hide project names, sessions and topics</label>
+</section>
+<section>
+<h2><span>03</span>Share it</h2>
+<p>Stories size (1080 × 1920). On a phone, Share opens Instagram, WhatsApp, X and the rest directly. Videos record live: about 40 seconds for the whole story.</p>
+<div id="post">
+<div class="rowb"><button class="go" id="shareCard">Share my card</button><button class="go" id="shareStory">Share story video</button></div>
+<div class="rowb"><button id="save">This slide · image</button><button id="vidOne">This slide · video</button><button id="vidAll">Whole story · video</button></div>
+</div>
+<p class="msg" id="smsg" role="status" style="margin-top:10px"></p>
+<div id="shot"></div>
+<div class="social"><a class="btn" id="sx" target="_blank" rel="noopener">Post on X</a><a class="btn" id="sli" target="_blank" rel="noopener">LinkedIn</a><a class="btn" id="swa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sth" target="_blank" rel="noopener">Threads</a><a class="btn" id="sfb" target="_blank" rel="noopener">Facebook</a><button id="copycap">Copy caption</button></div>
+<p class="hint">These open a post with a caption and the link. Attach the image or video you saved. Instagram and TikTok: post from their app.</p>
+</section>
+<section class="coffee"><canvas id="cup" width="240" height="240" aria-hidden="true"></canvas><div><h2>Free, open, <i>no ads.</i></h2><p>I built this on my own time. If your Wrapped made you smile, a coffee keeps it free for everyone.</p><a class="btn go" href="https://buymeacoffee.com/amantrends" target="_blank" rel="noopener">☕ Buy me a coffee</a></div></section>
+</div>
+</div></main>
+
+<footer class="band site"><div class="in">Fan-made and open source. Not affiliated with Anthropic, OpenAI, Google, DeepSeek or Perplexity. Your data stays on your device. <a href="https://github.com/amantrends/ai-wrapped" target="_blank" rel="noopener">GitHub</a> · <a href="https://buymeacoffee.com/amantrends" target="_blank" rel="noopener">Buy me a coffee</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+{
+const AIS={claude:'Claude',chatgpt:'ChatGPT',codex:'Codex',gemini:'Gemini',deepseek:'DeepSeek',perplexity:'Perplexity'};
+const ACC={claude:'#D9774F',chatgpt:'#3FB58A',codex:'#C8F060',gemini:'#A08CFF',deepseek:'#4D8DFF',perplexity:'#3EC1D3'};
+const SITE='amantrends.github.io/ai-wrapped';
+document.head.insertAdjacentHTML('beforeend','<style>'+Object.entries(ACC).map(([k,v])=>`[data-skin=${k}]{--acc:${v}}`).join('')+'</style>');
+const C={ink:'#0B0B0C',ivory:'#EFEAE0',paper:'#ECE6D8',sage:'#8FAA8A',teal:'#4A8080',ochre:'#D9A646',mist:'#9FB3C8',cobalt:'#4C7DFF'};
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MOF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const TOOLN={Bash:'Terminal',Read:'Reading files',Edit:'Editing code',MultiEdit:'Editing code',Write:'New files','claude-in-chrome':'Chrome',Claude_Browser:'Browser',ccd_turn:'Task lists',connector:'Connectors',Agent:'Subagents',Task:'Subagents',Grep:'Code search',Glob:'Finding files',WebSearch:'Web search',WebFetch:'Reading pages',ToolSearch:'Tool lookup',python:'Python','web.run':'Web search',browser:'Browsing',web:'Web search','dalle.text2im':'Images',dalle:'Images',canmore:'Canvas',file_search:'Files',artifacts:'Artifacts',repl:'Analysis',exec:'Terminal',exec_command:'Terminal',write_stdin:'Terminal',shell:'Terminal',apply_patch:'Editing code',cua_repl:'Computer use','computer-use':'Computer use',codex_apps:'Connectors',node_repl:'JavaScript',update_plan:'Task lists',web_search:'Web search',web_fetch:'Reading pages',request_user_input:'Questions',image_gen:'Images',research_kickoff_tool:'Deep research',bio:'Memory',thinking:'Thinking'};
+const LANG={md:'Markdown',py:'Python',js:'JavaScript',ts:'TypeScript',tsx:'React',jsx:'React',html:'HTML',css:'CSS',json:'JSON',canvas:'Canvas',plist:'Plist',sh:'Shell',bash:'Shell',sql:'SQL',swift:'Swift',go:'Go',rs:'Rust',java:'Java',rb:'Ruby',php:'PHP',yml:'YAML',yaml:'YAML',txt:'Text',csv:'CSV',python:'Python',javascript:'JavaScript',typescript:'TypeScript'};
+const STOP=new Set(`a about above after again all also am an and any are as at be because been before being below between both but by can cannot could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its itself me more most my myself no nor not of off on once only or other ought our ours out over own same she should so some such than that the their theirs them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours yourself just like want need make made please thanks thank okay yes yeah fine good great sure right well much many even every get got give show tell know think see look check use using used way thing things now still again first next last time work working really take one two lets dont doesnt isnt cant wont im ive id youre thats whats theres hey hello something anything everything someone done going want wants needed needs better best able kind lot bit actually already maybe might must into onto also etc via per hai kya karo bhi nahi aur yeh woh mein main ko ke ki se par hum tum aap abhi phir bas nope hmm ok its let try trying help add create put keep start stop find found back part another others whole claude chatgpt code session file files folder update updated updates pasted text lines image images detail details example examples added adding screenshot system message messages issue issues error errors problem fixed change changes`.split(/\s+/));
+const $=id=>document.getElementById(id);
+const track=$('track'),pager=$('pager'),ta=$('json');
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Math.max(0,Number(String(v??'').replace(/[^\d.]/g,''))||0);
+const str=(v,n)=>String(v??'').trim().slice(0,n);
+const full=n=>Math.round(n).toLocaleString('en-US');
+const short=n=>n>=1e9?(n/1e9).toFixed(n>=1e11?0:1).replace(/\.0$/,'')+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'K':String(Math.round(n));
+const pad=n=>String(n).padStart(2,'0');
+const YEAR=new Date().getFullYear();
+document.querySelectorAll('.yr').forEach(e=>e.textContent=YEAR);
+let skin='claude',D,isSample=true,cur=0,N=0,hide=false,nameOverride='',logo='',FX=[],busy=false;
+const dlP=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function rng(seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))%2147483647;s=s||7;return()=>(s=s*16807%2147483647)/2147483647}
+
+/* topics from typed prompts (same rules as wrapped.py) */
+function promptWords(t){t=t.toLowerCase().replace(/\[pasted text[^\]]*\]/g,' ').replace(/https?:\/\/\S+|[\w./~-]*\/[\w./-]+|`[^`]*`/g,' ');return (t.split(/\s+/).slice(0,60).join(' ').match(/[a-z][a-z'+-]{2,}/g)||[]).map(w=>w.replace(/^['-]+|['-]+$/g,'')).filter(w=>w.length>3&&!STOP.has(w))}
+function mergePlurals(o){const c={...o};for(const w of Object.keys(c))if(w.endsWith('s')&&c[w.slice(0,-1)]){c[w.slice(0,-1)]+=c[w];delete c[w]}return c}
+const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+
+const SAMPLE={v:2,source:'sample',ai:'claude',name:'Sam',year:YEAR,range:{from:`${YEAR}-01-08`,to:`${YEAR}-12-04`},
+tokens:{total:4826113904,input:2210441,output:18604220,cache_read:4691236011,cache_write:114063232},cost_usd:2384.17,lines:{added:61842,removed:9113},thinking_hours:96.4,
+sessions:412,prompts:3980,automations:12,active_days:188,streak:19,months:[120e6,180e6,240e6,310e6,290e6,380e6,420e6,510e6,690e6,820e6,530e6,330e6],
+biggest_day:{date:`${YEAR}-10-14`,tokens:96e6},
+projects:[{name:'recipe-app',tokens:1320e6,sessions:88,titles:['Meal planner API','Offline mode','App Store screenshots']},{name:'portfolio-site',tokens:910e6,sessions:61,titles:[]},{name:'invoice-bot',tokens:640e6,sessions:40,titles:[]},{name:'thesis-notes',tokens:410e6,sessions:35,titles:[]},{name:'dotfiles',tokens:120e6,sessions:12,titles:[]}],
+built:['Meal planner API','Offline mode','Portfolio redesign','Invoice reminder bot','Thesis outline','Zsh cleanup','Price tracker','Wedding RSVP page'],
+models:[{name:'claude-opus-5-5',tokens:3.1e9},{name:'claude-sonnet-5-5',tokens:1.7e9}],
+tools:[{name:'Bash',n:5210},{name:'Edit',n:2890},{name:'Read',n:2400},{name:'Write',n:610},{name:'WebSearch',n:320},{name:'Agent',n:44}],
+langs:[{ext:'ts',n:820},{ext:'py',n:410},{ext:'md',n:300},{ext:'css',n:120}],files:{created:388,edited:902},commands:5210,agents:44,
+topics:[{w:'recipes',n:310},{w:'api',n:260},{w:'design',n:220},{w:'invoice',n:180},{w:'thesis',n:150},{w:'deploy',n:120},{w:'tests',n:110},{w:'budget',n:90}],
+phrases:[{w:'offline mode',n:40},{w:'app store',n:31},{w:'dark mode',n:22}],
+month_topics:[['setup','zsh'],['recipes','api'],['tests','auth'],['design','figma'],['invoice','stripe'],['thesis','sources'],['portfolio','fonts'],['deploy','docker'],['launch','store'],['offline','sync'],['budget','charts'],['review','plans']],
+talk:{questions:910,why:240,please:380,fix:420,thanks:160,sorry:12,wow:80},opener:'can'};
+SAMPLE.days=(()=>{const r=rng('days'),a=[];for(let i=0;i<338;i++)a.push(r()<.52?Math.round(r()**2*90e6):0);return a})();
+SAMPLE.heat=(()=>{const r=rng('heat');return DAYS.map((_,d)=>Array.from({length:24},(_,hr)=>Math.round((hr>=9&&hr<=23?1:.15)*(hr>=21?2.4:1)*(d<5?1:.6)*r()*40)))})();
+
+function norm(x){
+  if(!x||typeof x!=='object')throw new Error('No data found in that file.');
+  const ai=Object.keys(AIS).find(k=>str(x.ai,30).toLowerCase().includes(k)||(k==='chatgpt'&&/gpt/i.test(str(x.ai,30))))||skin;
+  const t=x.tokens&&typeof x.tokens==='object'?x.tokens:{total:x.tokens};
+  const arr=(a,n)=>Array.isArray(a)?a.slice(0,n):[];
+  const wl=a=>arr(a,14).map(o=>typeof o==='string'?{w:str(o,24),n:0}:{w:str(o?.w,24),n:num(o?.n)}).filter(o=>o.w);
+  const d={src:str(x.source,20)||'prompt',ai,name:str(x.name,20),year:num(x.year)||YEAR,unit:x.unit==='chats'?'chats':'tokens',
+    range:{from:str(x.range?.from,10),to:str(x.range?.to,10)},
+    tokens:{total:num(t.total),input:num(t.input),output:num(t.output),cache_read:num(t.cache_read),cache_write:num(t.cache_write)},
+    cost:num(x.cost_usd),lines:{added:num(x.lines?.added),removed:num(x.lines?.removed)},think:num(x.thinking_hours),
+    sessions:num(x.sessions),prompts:num(x.prompts),active:num(x.active_days),streak:num(x.streak),
+    months:Array.from({length:12},(_,i)=>num(arr(x.months,12)[i])),days:arr(x.days,366).map(num),
+    heat:Array.isArray(x.heat)&&x.heat.length===7?x.heat.map(r=>Array.from({length:24},(_,i)=>num(Array.isArray(r)?r[i]:0))):null,
+    big:{date:str(x.biggest_day?.date,10),tokens:num(x.biggest_day?.tokens)},
+    projects:arr(x.projects,6).map(p=>typeof p==='string'?{name:str(p,40),tokens:0,sessions:0,titles:[]}:{name:str(p?.name,40),tokens:num(p?.tokens),sessions:num(p?.sessions),titles:arr(p?.titles,3).map(s=>str(s,40)).filter(Boolean)}).filter(p=>p.name),
+    built:arr(x.built,8).map(s=>str(s,36)).filter(Boolean),
+    models:arr(x.models,4).map(m=>({name:str(m?.name,30),tokens:num(m?.tokens)})).filter(m=>m.name),
+    tools:arr(x.tools,8).map(m=>({name:str(m?.name,30),n:num(m?.n)})).filter(m=>m.name&&m.n),
+    langs:arr(x.langs,8).map(m=>({ext:str(m?.ext,12),n:num(m?.n)})).filter(m=>m.ext&&m.n),
+    files:{created:num(x.files?.created),edited:num(x.files?.edited)},commands:num(x.commands),
+    topics:wl(x.topics),phrases:wl(x.phrases).slice(0,6),
+    month_topics:Array.from({length:12},(_,i)=>{const m=arr(x.month_topics,12)[i];return (Array.isArray(m)?m:m?[m]:[]).slice(0,2).map(w=>str(w,18)).filter(Boolean)}),
+    talk:Object.fromEntries(['questions','why','please','fix','thanks','sorry','wow'].map(k=>[k,num(x.talk?.[k])])),opener:str(x.opener,16),
+    persona:x.persona&&typeof x.persona==='object'?str(x.persona.title,40):''};
+  d.est=!['claude-code','codex','sample'].includes(d.src);
+  if(!d.active&&d.days.length)d.active=d.days.filter(Boolean).length;
+  if(!d.tokens.total&&!d.sessions&&!d.projects.length)throw new Error('That file has none of the Wrapped fields. Use the script, an export, or the prompt.');
+  return d;
+}
+
+function exportMsgs(convs){
+  const isGPT=convs.some(c=>c&&c.mapping),msgs=[],when=v=>typeof v==='number'?new Date(v*1000):new Date(v);let src=isGPT?'chatgpt':'claude';
+  for(const c of convs){
+    if(!c)continue;
+    const title=str(c.title||c.name,40)||'Untitled chat';
+    if(isGPT){for(const n of Object.values(c.mapping||{})){const m=n?.message;if(!m)continue;
+      if(Array.isArray(m.fragments)){src='deepseek';const t=when(m.inserted_at||c.inserted_at);  // DeepSeek: one message, typed fragments
+        for(const f of m.fragments){const txt=String(f?.content||''),ty=String(f?.type||'').toUpperCase();msgs.push({c:title,role:ty==='REQUEST'?'user':ty==='SEARCH'?'tool':'assistant',t,len:txt.length,txt,model:m.model,tool:ty==='SEARCH'?'web_search':null})}
+        continue}
+      if(!m.author)continue;const txt=(m.content?.parts||[]).filter(p=>typeof p==='string').join('\n')||(typeof m.content?.text==='string'?m.content.text:'');
+      msgs.push({c:title,role:m.author.role,t:when((m.create_time||c.create_time)||0),len:txt.length,txt,model:m.metadata?.model_slug,tool:m.author.role==='tool'?(m.author.name||m.content?.content_type||'tool').split('.')[0]:null})}}
+    else{for(const m of c.chat_messages||[]){const txt=m.text||(m.content||[]).map(p=>p?.text||'').join('\n');const t=new Date(m.created_at||c.created_at);msgs.push({c:title,role:m.sender==='human'?'user':'assistant',t,len:txt.length,txt,tool:null});
+      for(const p of m.content||[])if(p?.type==='tool_use')msgs.push({c:title,role:'tool',t,len:0,txt:'',tool:p.name||'tool'})}}
+  }
+  return {msgs,src};
+}
+/* Google Takeout keeps Gemini prompts as "My Activity" entries, not chats */
+function activityMsgs(items){const msgs=[];
+  for(const it of items){if(!it||typeof it.title!=='string'||!/^Prompted/i.test(it.title)||!/gemini|bard/i.test(String(it.header||'')+(it.products||[]).join(' ')))continue;
+    const t=new Date(it.time),q=it.title.replace(/^Prompted\s+/i,'');msgs.push({c:'Gemini',role:'user',t,len:q.length,txt:q,tool:null});
+    const ans=(it.safeHtmlItem||[]).map(h=>String(h?.html||'').replace(/<[^>]+>/g,' ')).join(' ');if(ans.trim())msgs.push({c:'Gemini',role:'assistant',t,len:ans.length,txt:ans,tool:null})}
+  return {msgs,src:'gemini'};
+}
+/* minimal zip reader: exports arrive zipped, and unzipping is where non-coders get stuck */
+async function unzip(file,want){
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer),out=[],dec=new TextDecoder();
+  let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('That zip looks broken. Try downloading the export again.');
+  let p=dv.getUint32(e+16,true);
+  for(let n=dv.getUint16(e+10,true);n>0;n--){
+    const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),off=dv.getUint32(p+42,true),name=dec.decode(buf.subarray(p+46,p+46+nl));
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+    if(!want(name))continue;
+    const at=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),raw=buf.subarray(at,at+size);
+    const bytes=method===0?raw:method===8?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):null;
+    if(!bytes)throw new Error('This zip uses a compression this page can\'t read. Unzip it and drop the .json file.');
+    out.push({name,text:dec.decode(bytes)})}
+  return out;
+}
+const WANT=n=>/(^|\/)conversations(-\d+)?\.json$/i.test(n)||(/(^|\/)MyActivity\.json$/i.test(n)&&/gemini|bard/i.test(n));
+
+function aggregate(msgs,src){
+  const valid=msgs.filter(m=>!isNaN(m.t)&&m.t.getFullYear()>2000);
+  if(!valid.length)throw new Error('No messages found in that export.');
+  const years=valid.map(m=>m.t.getFullYear()),year=years.includes(YEAR)?YEAR:Math.max(...years),ms=valid.filter(m=>m.t.getFullYear()===year);
+  const months=Array(12).fill(0),heat=DAYS.map(()=>Array(24).fill(0)),byDay={},conv={},models={},tools={},langs={},words={},pairs={},mwords=Array.from({length:12},()=>({})),talk={},openers={},asked=new Set();
+  const bump=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
+  let inp=0,out=0,prompts=0;
+  for(const m of ms){const n=Math.ceil(m.len/4),mo=m.t.getMonth();months[mo]+=n;bump(byDay,new Date(year,mo,m.t.getDate()).getTime(),n);
+    (conv[m.c]??={tokens:0,msgs:0}).tokens+=n;conv[m.c].msgs++;
+    if(m.role==='user'){prompts++;inp+=n;heat[(m.t.getDay()+6)%7][m.t.getHours()]++;
+      const low=m.txt.toLowerCase(),key=low.slice(0,200);if(asked.has(key))continue;asked.add(key);
+      const ws=promptWords(m.txt);new Set(ws).forEach(w=>{bump(words,w);bump(mwords[mo],w)});new Set(ws.slice(1).map((w,i)=>ws[i]+' '+w)).forEach(p=>bump(pairs,p));
+      const f=(low.replace(/\[pasted text[^\]]*\]/g,' ').slice(0,60).match(/[a-z']+/g)||[])[0];if(f)bump(openers,f);
+      for(const[k,re]of[['please',/\bplease\b|\bpls\b/],['thanks',/\bthank|\bthx\b/],['sorry',/\bsorry\b/],['fix',/\bfix/],['why',/\bwhy\b/],['wow',/\b(wow|amazing|awesome|perfect|love)\b/]])if(re.test(low))bump(talk,k);
+      if(low.trimEnd().endsWith('?'))bump(talk,'questions')}
+    else if(m.role==='assistant'){out+=n;if(m.model)bump(models,m.model,n);for(const g of m.txt.matchAll(/```([a-zA-Z+#]{1,15})[ \t]*\n/g))bump(langs,g[1].toLowerCase())}
+    else if(m.tool)bump(tools,m.tool)}
+  const keys=Object.keys(byDay).map(Number).sort((a,b)=>a-b),last=year<YEAR?new Date(year,11,31).getTime():Date.now();
+  const days=[];for(let i=0;i<366;i++){const t=new Date(year,0,1+i).getTime();if(t>last||new Date(t).getFullYear()!==year)break;days.push(byDay[t]||0)}
+  let streak=0,run=0,prev=null;for(const k of keys){run=prev!==null&&Math.round((k-prev)/864e5)===1?run+1:1;streak=Math.max(streak,run);prev=k}
+  const topC=Object.entries(conv).sort((a,b)=>b[1].tokens-a[1].tokens),bigK=keys.reduce((a,k)=>byDay[k]>(byDay[a]||0)?k:a,keys[0]);
+  const iso=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const mw=mwords.map(mergePlurals),common={};mw.forEach(c=>topN(c,5).forEach(([w])=>bump(common,w)));const every=new Set(Object.keys(common).filter(w=>common[w]>=4));
+  const mt=[];mw.forEach(c=>{const used=new Set(mt.flat());mt.push(topN(c,30).map(e=>e[0]).filter(w=>!every.has(w)&&!used.has(w)).slice(0,2))});
+  const gem=src==='gemini';
+  return {v:2,source:src,ai:src,year,range:{from:iso(keys[0]),to:iso(keys[keys.length-1])},
+    tokens:{total:inp+out,input:inp,output:out},sessions:gem?keys.length:new Set(ms.map(m=>m.c)).size,prompts,active_days:keys.length,streak,months,days,heat,
+    biggest_day:{date:iso(bigK),tokens:byDay[bigK]},
+    projects:gem?[]:topC.slice(0,6).map(([n,v])=>({name:n,tokens:v.tokens,sessions:v.msgs,titles:[]})),
+    built:gem?[]:Object.entries(conv).sort((a,b)=>b[1].msgs-a[1].msgs).slice(0,8).map(e=>e[0]),
+    models:topN(models,4).map(([name,t])=>({name,tokens:t})),tools:topN(tools,8).map(([name,n])=>({name,n})),langs:topN(langs,8).map(([ext,n])=>({ext,n})),
+    topics:topN(mergePlurals(words),14).map(([w,n])=>({w,n})),phrases:topN(pairs,30).filter(e=>e[1]>=3).slice(0,6).map(([w,n])=>({w,n})),
+    month_topics:mt,talk,opener:topN(openers,1)[0]?.[0]||''};
+}
+
+/* ---------- data-art engine: one canvas scene per slide, plus small animated pieces in [data-slot] spots ---------- */
+const acc=()=>ACC[skin];
+const hsh=(a,b,c=0)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)};
+const hexA=(hx,a)=>{const n=parseInt(hx.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi,sm=k=>k*k*(3-2*k),a=hsh(xi,yi,s),b=hsh(xi+1,yi,s),c=hsh(xi,yi+1,s),d=hsh(xi+1,yi+1,s),su=sm(u),sv=sm(v);return a+(b-a)*su+(c-a)*sv+(a-b-c+d)*su*sv};
+const dot=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)};
+function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hexA(col,a));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function ticks(c,x,y,w,h,L){c.beginPath();for(const [px,py,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){c.moveTo(px+sx*L,py);c.lineTo(px,py);c.lineTo(px,py+sy*L)}c.stroke()}
+const GR=document.createElement('canvas');GR.width=GR.height=160;{const x=GR.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=20}x.putImageData(im,0,0)}
+function grain(c,W,H,t){const o=Math.floor(t*18)*53%160;c.save();c.globalAlpha=.55;c.translate(-o,-(o*.7));c.fillStyle=c.createPattern(GR,'repeat');c.fillRect(o,o*.7,W,H);c.restore()}
+
+const SCN={
+  none(){},
+  // the year as a sunflower: every day a seed, spiralling out from your first day; size = how much you used it
+  bloom(c,g){const [bx,by,bw,bh]=g.box,v=g.fx.data,N=v.length,cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw,bh)*.47,u=g.u,a1=acc(),pal=[C.ivory,C.sage,C.teal,C.ochre,C.mist],show=g.still?N:Math.min(N,Math.floor(N*g.t/2.4)),rot=g.t*.03;
+    c.strokeStyle=C.ivory;c.lineWidth=Math.max(1,u*.08);c.font=`500 ${u*1.7}px "JetBrains Mono",monospace`;c.textAlign='left';c.textBaseline='middle';
+    (g.fx.rings||[]).forEach(([f,lab])=>{const r=R*Math.sqrt(f);c.globalAlpha=.07;c.beginPath();c.arc(cx,cy,r,0,6.2832);c.stroke();if(lab){c.globalAlpha=.38;c.fillStyle=C.ivory;c.fillText(lab,cx+r*.707+u*.5,cy-r*.707-u*.5)}});
+    glow(c,cx,cy,R*.55,a1,.1);c.globalAlpha=1;c.fillStyle=C.ochre;dot(c,cx,cy,u*.45);c.textAlign='center';c.fillStyle=C.ivory;c.globalAlpha=.45;c.fillText(`DAY 1 · ${g.fx.start||''}`,cx,cy+u*2.6);c.textAlign='left';
+    for(let i=0;i<show;i++){const a=i*2.39996+rot,r=R*Math.sqrt((i+.5)/N),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,k=v[i];
+      if(!k){c.fillStyle=C.ivory;c.globalAlpha=.16;dot(c,x,y,u*.18);continue}
+      c.fillStyle=k>.97?a1:pal[Math.floor(hsh(i,3)*pal.length)];c.globalAlpha=(.35+.65*k)*(.82+.18*Math.sin(g.t*2+i*.7));dot(c,x,y,u*(.22+1.05*k));
+      if(k>.97&&hsh(i,9)<.35){c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.1);c.globalAlpha=.5+.3*Math.sin(g.t*2.5+i);c.beginPath();c.arc(x,y,u*(1.1+1.4*k),0,6.2832);c.stroke()}}
+    c.globalAlpha=1},
+  // the year tree: one row per slice of the year, top = start, width = how busy that week was
+  tree(c,g){const [bx,by,bw,bh]=g.box,wk=g.fx.data,u=g.u,n=Math.max(22,Math.min(46,Math.floor(bh/(u*1.7)))),rh=bh/(n+5),cx=bx+bw/2,pal=[C.ivory,C.ivory,C.sage,C.sage,C.teal,C.ochre,acc(),C.mist];
+    glow(c,cx,by+rh*1.3,rh*3,C.ochre,.4);c.fillStyle=C.ochre;c.globalAlpha=1;dot(c,cx,by+rh*1.3,rh*.5);
+    for(let i=0;i<n;i++){const yy=by+rh*(i+3.2),gr=g.still?1:Math.max(0,Math.min(1,(g.t*1.3-i/n)*3));if(!gr)continue;
+      const v=wk.length?wk[Math.min(wk.length-1,Math.floor(i/n*wk.length))]:.5,wid=bw*.96*(.05+.95*i/(n-1))*(.6+.4*v)*gr,end=cx+wid/2;let x=cx-wid/2,k=0;
+      while(x<end-rh*.2){c.fillStyle=pal[Math.floor(hsh(i,k,2)*pal.length)];
+        if(hsh(i,k,1)<.45){const L=Math.min(end-x,rh*(1.4+hsh(i,k,3)*7));c.globalAlpha=.45+.55*v;rr(c,x,yy-rh*.27,L,rh*.54,rh*.27);c.fill();x+=L+rh*.4}
+        else{const m=2+Math.floor(hsh(i,k,4)*5);for(let j=0;j<m&&x<end;j++){c.globalAlpha=(.3+.6*v)*(.6+.4*Math.sin(g.t*2.4+i*1.3+j*2.1+k));dot(c,x+rh*.17,yy,rh*.17);x+=rh*.5}x+=rh*.3}
+        k++}}
+    c.globalAlpha=.8;c.fillStyle=C.ochre;for(let y=by+rh*(n+3.4);y<by+bh;y+=rh*.55)dot(c,cx,y,rh*.12);c.globalAlpha=1},
+  // ridgelines on paper: the shape of your year, the busiest months labelled with what you talked about
+  ridges(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),L=16,P=110,u=g.u,a1=acc(),gr=g.still?1:Math.min(1,g.t/1.4),top=by+bh*.3,span=bh*.58,
+      iv=f=>{const p=f*11,i=Math.min(10,Math.floor(p)),r=p-i,e=r*r*(3-2*r);return Math.sqrt((m[i]+(m[i+1]-m[i])*e)/mx)};
+    c.lineWidth=Math.max(1,u*.13);c.lineJoin='round';
+    for(let k=0;k<L;k++){const base=top+span*k/(L-1),amp=bh*.24*(.5+.5*k/(L-1)),pts=[];
+      for(let j=0;j<=P;j++){const f=j/P,env=Math.min(1,f*10,(1-f)*10),n=vn(f*7+k*.9,k*.4+g.t*.2,4),h=amp*gr*env*(iv(f)*(.45+.75*n)+.04*Math.sin(f*38+g.t*1.6+k));pts.push([bx+bw*f,base-Math.max(0,h)])}
+      c.beginPath();c.moveTo(bx,base);pts.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(bx+bw,base);c.closePath();c.globalAlpha=1;c.fillStyle=C.paper;c.fill();
+      c.beginPath();pts.forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=k===L-1?a1:C.ink;c.globalAlpha=k===L-1?1:.18+.55*k/(L-1);c.stroke()}
+    c.font=`500 ${u*1.9}px "JetBrains Mono",monospace`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=C.ink;
+    MO.forEach((s,i)=>{c.globalAlpha=.45;c.fillText(s[0],bx+bw*i/11,top+span+u*3.4)});
+    (g.fx.labels||[]).forEach(([i,w],n)=>{const x=Math.max(bx+u*8,Math.min(bx+bw-u*8,bx+bw*i/11)),y=by+u*(4+n%2*5.5);
+      c.globalAlpha=.5;c.strokeStyle=C.ink;c.lineWidth=Math.max(1,u*.1);c.setLineDash([u*.4,u*.6]);c.beginPath();c.moveTo(bx+bw*i/11,y+u*1.4);c.lineTo(bx+bw*i/11,top-u);c.stroke();c.setLineDash([]);
+      c.globalAlpha=1;c.fillStyle=a1;dot(c,bx+bw*i/11,top-u,u*.5);
+      c.font=`italic 400 ${u*4.4}px "Instrument Serif",serif`;c.fillStyle=C.ink;c.fillText(w,x,y);
+      c.font=`500 ${u*1.7}px "JetBrains Mono",monospace`;c.globalAlpha=.5;c.fillText(MO[i].toUpperCase(),x,y-u*4.4)});
+    c.globalAlpha=1},
+  // dot-wave: ribbons of dots, swelling in the months you used it most
+  wave(c,g){const [bx,by,bw,bh]=g.box,m0=g.fx.data,f0=m0.findIndex(v=>v>0),m=f0>0&&m0.length-f0>=3?m0.slice(f0):m0,mm=Math.max(1,...m),mv=m.map(v=>Math.sqrt(v/mm)),iv=f=>{const L=mv.length-1,p=f*L,i=Math.min(L-1,Math.floor(p)),r=p-i;return mv[i]+(mv[i+1]-mv[i])*r},R=24,Cn=72,cy=by+bh*.5,a1=acc(),u=g.u;
+    c.fillStyle=C.ivory;for(let i=0;i<=Cn;i+=2){c.globalAlpha=.06;c.fillRect(bx+bw*i/Cn,by,Math.max(1,u*.1),bh)}
+    for(let k=0;k<R;k++)for(let i=0;i<=Cn;i++){const f=i/Cn,v=iv(f),x=bx+bw*f,y=cy+(k-R/2)*bh*.017*(.5+v)+Math.sin(f*7+g.t*1.1+k*.18)*bh*.15*(.4+v)+Math.sin(f*2.3-g.t*.6)*bh*.07,mix=(Math.sin(k*.35+f*4-g.t*.8)+1)/2;
+      c.fillStyle=mix>.62?a1:mix<.22?C.ivory:C.cobalt;c.globalAlpha=(.2+.8*v)*(.45+.55*mix);dot(c,x,y,u*.22*(.6+v))}
+    c.globalAlpha=1},
+  // a slowly turning sphere of dots
+  orb(c,g){const [bx,by,bw,bh]=g.box,cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw,bh)*.42,u=g.u,n=520,a=g.t*.25,a1=acc();
+    for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*2.39996+a,x=Math.cos(th)*r,z=Math.sin(th)*r,d=(z+1)/2;
+      c.fillStyle=hsh(i,7)<.18?a1:C.ivory;c.globalAlpha=.08+.75*d*d;dot(c,cx+x*R,cy+y*R*.98,u*(.12+.3*d))}
+    glow(c,cx,cy,R*1.2,a1,.08);c.globalAlpha=1},
+  // a dot grid with a wave rolling through it
+  grid(c,g){const [bx,by,bw,bh]=g.box,u=g.u,sp=u*3.2,cx=bx+bw*.7,cy=by+bh*.35,a1=acc();
+    for(let y=by+sp/2;y<by+bh;y+=sp)for(let x=bx+sp/2;x<bx+bw;x+=sp){const d=Math.hypot(x-cx,y-cy)/(u*10),w=Math.max(0,Math.sin(d-g.t*2.2))**6,fade=Math.min(1,(by+bh-y)/(sp*3));
+      c.fillStyle=w>.6?a1:C.ivory;c.globalAlpha=(.07+.6*w)*fade;dot(c,x,y,u*(.18+.22*w))}
+    c.globalAlpha=1},
+  // concentric dotted rings, rippling outward
+  rings(c,g){const [bx,by,bw,bh]=g.box,cx=bx+bw/2,cy=by+bh/2,Rm=Math.min(bw,bh)*.46,u=g.u;c.fillStyle=C.ink;
+    for(let r=1;r<=8;r++){const rad=Rm*r/8,cnt=8+r*7,p=Math.max(0,Math.sin(g.t*1.8-r*.7));for(let j=0;j<cnt;j++){const a=j/cnt*6.283+r*.3+g.t*.06*(r%2?1:-1);c.globalAlpha=.12+.55*p;dot(c,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,u*.32)}}
+    const a=g.t*.7;c.globalAlpha=1;c.fillStyle=acc();dot(c,cx+Math.cos(a)*Rm,cy+Math.sin(a)*Rm,u*.9);dot(c,cx,cy,u*.7)},
+  // tracking boxes on your topics
+  track(c,g){const [bx,by,bw,bh]=g.box,ws=g.fx.words,L=[[.3,.14],[.7,.3],[.32,.48],[.72,.63],[.3,.8],[.68,.95]],a1=acc(),u=g.u,lay=[];
+    c.fillStyle=a1;for(let k=0;k<50;k++){c.globalAlpha=.2+.6*(hsh(k,Math.floor(g.t*3))>.55);dot(c,bx+hsh(k,1)*bw,by+hsh(k,2)*bh,u*.3)}
+    ws.forEach((o,i)=>{const fz=u*(12.5-i*1.4),s=o.w.charAt(0).toUpperCase()+o.w.slice(1);c.font=`italic 400 ${fz}px "Instrument Serif",serif`;const tw=c.measureText(s).width;
+      let x=bx+bw*L[i][0]-tw/2+Math.sin(g.t*1.3+i)*u*.7;x=Math.max(bx+u*2,Math.min(bx+bw-tw-u*2,x));const y=by+bh*L[i][1]+Math.cos(g.t*1.1+i*2)*u*.5,p=u*1.4;
+      lay.push({s,o,fz,x,y,rx:x-p,ry:y-fz*.8-p*.4,rw:tw+p*2,rh:fz*.98+p})});
+    c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.14);
+    for(let i=1;i<lay.length;i++){const A=lay[i-1],B=lay[i],x0=A.rx+A.rw/2,y0=A.ry+A.rh/2,x1=B.rx+B.rw/2,y1=B.ry+B.rh/2,f=(g.t*.35+i*.27)%1;c.globalAlpha=.3;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1;c.fillStyle=a1;dot(c,x0+(x1-x0)*f,y0+(y1-y0)*f,u*.5)}
+    lay.forEach((l,i)=>{c.globalAlpha=1;c.fillStyle='rgba(11,11,12,.72)';c.fillRect(l.rx,l.ry,l.rw,l.rh);c.globalAlpha=.4;c.strokeRect(l.rx,l.ry,l.rw,l.rh);c.globalAlpha=1;c.lineWidth=Math.max(1,u*.22);ticks(c,l.rx,l.ry,l.rw,l.rh,u*1.8);c.lineWidth=Math.max(1,u*.14);
+      c.font=`italic 400 ${l.fz}px "Instrument Serif",serif`;c.fillStyle=C.ivory;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(l.s,l.x,l.y);
+      c.font=`500 ${u*2.1}px "JetBrains Mono",monospace`;c.fillStyle=a1;c.fillText(`ID-${pad(i+1)}${l.o.n?'  ·  '+full(l.o.n):''}`,l.rx,l.ry-u*1.1)});
+    c.globalAlpha=1},
+  // pixel blocks per month, the peak month breaking apart
+  blocks(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),pk=m.indexOf(mx),cw=bw/12,s=cw*.33,gp=s*.24,u=g.u,ch=bh-u*4.5,maxN=Math.max(1,Math.floor(ch/(s+gp))),e=g.still?1:1-(1-Math.min(1,g.t/1.6))**3,a1=acc();
+    c.font=`500 ${u*2.2}px "JetBrains Mono",monospace`;c.textAlign='center';c.textBaseline='alphabetic';
+    m.forEach((v,i)=>{const n=Math.round(v/mx*maxN*e),x0=bx+i*cw+(cw-2*s-gp)/2;
+      for(let r=0;r<n;r++)for(let j=0;j<2;j++){const x=x0+j*(s+gp),y=by+ch-(r+1)*(s+gp);
+        c.fillStyle=i===pk?a1:C.ivory;c.globalAlpha=i===pk?.72+.28*Math.sin(g.t*2.2-r*.35):.15+.55*(r/maxN);c.fillRect(x,y,s,s)}
+      c.globalAlpha=i===pk?1:.4;c.fillStyle=i===pk?a1:C.ivory;c.fillText(MO[i][0],bx+i*cw+cw/2,by+bh-u*.4)});
+    const top=by+ch-Math.round(maxN*e)*(s+gp),px=bx+pk*cw+cw/2,p=u*.9,bw2=2*s+gp+2*p;
+    c.strokeStyle=c.fillStyle=a1;c.lineWidth=Math.max(1,u*.2);c.globalAlpha=1;ticks(c,px-bw2/2,top-p,bw2,by+ch-top+2*p,u*1.4);
+    c.textAlign=px>bx+bw*.75?'right':'left';c.fillText(`PEAK · ${MO[pk].toUpperCase()}`,px+(px>bx+bw*.75?bw2/2:-bw2/2),top-p-u*1.2);
+    c.globalAlpha=1},
+  // 7 days × 24 hours of dots, the busiest hour boxed
+  heat(c,g){const [bx,by,bw,bh]=g.box,hm=g.fx.data,m=Math.max(1,...hm.flat()),u=g.u,lw=u*4,cw=(bw-lw)/24,ch=Math.min((bh-u*5)/7,cw*1.8),oy=by+(bh-u*5-ch*7)/2,a1=acc(),scan=(g.t*5)%26-1,pk=g.fx.pk;
+    c.font=`500 ${u*2.1}px "JetBrains Mono",monospace`;c.textBaseline='middle';c.textAlign='center';
+    hm.forEach((row,di)=>{c.globalAlpha=.5;c.fillStyle=C.ivory;c.fillText('MTWTFSS'[di],bx+lw/2,oy+di*ch+ch/2);
+      row.forEach((v,hr)=>{const f=Math.sqrt(v/m),near=g.still?0:Math.max(0,1-Math.abs(hr-scan)/1.5);c.fillStyle=f>.72?a1:C.ivory;c.globalAlpha=v?Math.min(1,.25+.75*f+near*.25):.08+near*.15;dot(c,bx+lw+hr*cw+cw/2,oy+di*ch+ch/2,Math.min(cw,ch)*(v?.14+.3*f:.08))})});
+    c.fillStyle=C.ivory;c.globalAlpha=.45;for(const hh of [0,6,12,18])c.fillText(pad(hh),bx+lw+hh*cw+cw/2,oy+7*ch+u*2.4);
+    if(pk){const x=bx+lw+pk.hour*cw,y=oy+pk.day*ch,p=u*.6;c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.22);c.globalAlpha=1;ticks(c,x-p,y-p,cw+2*p,ch+2*p,u*1.3);c.textAlign='left';c.fillStyle=a1;c.fillText(`PEAK · ${DAYS[pk.day].slice(0,3).toUpperCase()} ${hr12(pk.hour)}`,Math.min(x+cw+p*2,bx+bw-u*24),y-p*2.4)}
+    c.globalAlpha=1}
+};
+
+/* small animated pieces */
+const SPINS=['orbit','wave','pulse','scan','helix','matrix','braille','eq'];
+function spin(c,s,t,kind,lit,u){const cx=s.x+s.w/2,cy=s.y+s.h/2,d=Math.min(s.h/4.6,u*1.3),r=d*.3;c.fillStyle=lit;
+  const P=(x,y,a)=>{c.globalAlpha=.13+.87*Math.max(0,Math.min(1,a));dot(c,x,y,r)};
+  if(kind==='orbit'){const n=10,R=d*1.6,hd=Math.floor(t*12)%n;for(let j=0;j<n;j++){const a=j/n*6.283;P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,1-((hd-j+n)%n)/4)}}
+  else if(kind==='wave'){for(let i=0;i<7;i++){const hh=1+Math.floor((Math.sin(t*5+i*.8)+1)*1.6);for(let j=0;j<4;j++)P(cx+(i-3)*d,cy+(1.5-j)*d,j<hh?1:0)}}
+  else if(kind==='pulse'){const ph=(t*1.6)%1.6;for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)P(cx+i*d,cy+j*d,1-Math.abs(Math.hypot(i,j)/2-ph)*2)}
+  else if(kind==='scan'){const col=(t*7)%9-.5;for(let i=0;i<8;i++)for(let j=0;j<3;j++)P(cx+(i-3.5)*d,cy+(j-1)*d,1-Math.abs(i-col)/1.6)}
+  else if(kind==='helix'){for(let i=0;i<9;i++){const a=t*4+i*.75,y=Math.sin(a)*d*1.2;P(cx+(i-4)*d,cy+y,(Math.cos(a)+1)/2);P(cx+(i-4)*d,cy-y,(1-Math.cos(a))/2)}}
+  else if(kind==='matrix'){for(let i=0;i<7;i++)for(let j=0;j<3;j++)P(cx+(i-3)*d,cy+(j-1)*d,hsh(i,j,Math.floor(t*6))>.55?1:0)}
+  else if(kind==='braille'){const pts=[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,2],[0,1]],hd=Math.floor(t*10)%8;pts.forEach(([x,y],j)=>P(cx+(x-.5)*d*1.2,cy+(y-1.5)*d,1-((hd-j+8)%8)/3))}
+  else{for(let i=0;i<5;i++){const hh=Math.abs(Math.sin(t*3.3+i*1.7))*4;for(let j=0;j<4;j++)P(cx+(i-2)*d,cy+(1.5-j)*d,j<hh?1:0)}}
+  c.globalAlpha=1}
+function strip(c,s,t,v,ink,a1,i){const n=24,dx=s.w/n,r=Math.min(dx*.3,s.h*.4),lit=Math.max(1,Math.round(v*n));for(let j=0;j<n;j++){const on=j<lit;c.fillStyle=on&&j===lit-1?a1:ink;c.globalAlpha=on?.45+.55*(.5+.5*Math.sin(t*3-j*.4+i)):.12;dot(c,s.x+dx*j+dx/2,s.y+s.h/2,r)}c.globalAlpha=1}
+const PIX=[['#9BEFEA','#3BA8B4'],['#CDB2FF','#7D62D9'],['#F7B6D2','#CF6FA0'],['#F2C66E','#C88A2C'],['#B9E4A2','#5E9B63']];
+function pixel(c,s,t,seed){const cols=30,rows=9,cs=s.w/cols,rs=s.h/rows,z=Math.min(cs,rs)*.82,pal=PIX[seed%PIX.length];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const n=vn(x*.2+t*.7+seed*13.7,y*.42,seed+1)-Math.abs(y/(rows-1)-.5)*.7+.24;if(n<.5)continue;
+    c.globalAlpha=Math.min(1,(n-.5)*5)*(hsh(x,y,Math.floor(t*6))<.05?.35:1);c.fillStyle=n>.66?pal[0]:pal[1];c.fillRect(s.x+x*cs+(cs-z)/2,s.y+y*rs+(rs-z)/2,z,z)}
+  c.globalAlpha=1}
+function typing(c,s,t,col){c.fillStyle=col;for(let j=0;j<3;j++){const b=Math.max(0,Math.sin(t*6-j*.9));c.globalAlpha=.35+.65*b;dot(c,s.x+s.w*(.3+j*.2),s.y+s.h/2-b*s.h*.22,s.h*.15)}c.globalAlpha=1}
+function lex(l,a1){const out=[],re=/("[^"]*"?|\/\/.*$|^\$|\b(?:const|let|await|run|lang|model)\b|\b\d[\d_.,]*[%BMK]?)/g;let i=0,m;
+  while((m=re.exec(l))){if(m.index>i)out.push([l.slice(i,m.index),C.ivory]);const s=m[0];out.push([s,s[0]==='"'?'#B5D3A8':s.startsWith('//')?'#7A8799':a1]);i=m.index+s.length}
+  if(i<l.length)out.push([l.slice(i),C.ivory]);return out}
+function term(c,s,t,stillFrame,lines,u,a1){const fz=u*2.5,lh=fz*1.6,max=Math.max(1,Math.floor(s.h/lh)),total=lines.reduce((a,l)=>a+l.length+1,0);
+  let left=stillFrame?total:(t*40)%(total+60);const shown=[];for(const l of lines){if(left<=0)break;shown.push(l.slice(0,Math.floor(left)));left-=l.length+1}
+  const vis=shown.slice(-max);c.font=`400 ${fz}px "JetBrains Mono",monospace`;c.textAlign='left';c.textBaseline='middle';
+  vis.forEach((l,j)=>{const y=s.y+j*lh+lh/2;let x=s.x;for(const [tok,col] of lex(l,a1)){c.fillStyle=col;c.globalAlpha=col===C.ivory?.85:1;c.fillText(tok,x,y);x+=c.measureText(tok).width}
+    if(j===vis.length-1&&(stillFrame||Math.floor(t*2.5)%2)){c.globalAlpha=1;c.fillStyle=a1;c.fillRect(x+u*.4,y-lh*.3,u*1.3,lh*.6)}});
+  c.globalAlpha=1}
+
+function drawFx(c,W,H,fx,t,stillFrame){
+  const u=W/100,g={W,H,u,t,still:stillFrame,fx,box:fx.box.map((v,i)=>v*(i%2?H:W))},ink=fx.light?C.ink:C.ivory,a1=acc();
+  c.globalAlpha=1;
+  if(fx.light){c.fillStyle=C.paper;c.fillRect(0,0,W,H)}else{const gr=c.createRadialGradient(W*.5,H*.35,0,W*.5,H*.35,H*.85);gr.addColorStop(0,'#18181B');gr.addColorStop(1,'#09090A');c.fillStyle=gr;c.fillRect(0,0,W,H)}
+  c.textAlign='left';c.textBaseline='alphabetic';SCN[fx.kind](c,g);c.globalAlpha=1;
+  (fx.slots||[]).forEach((sl,i)=>{const s={x:sl.r[0]*W,y:sl.r[1]*H,w:sl.r[2]*W,h:sl.r[3]*H};
+    if(sl.type==='spin')spin(c,s,t+sl.seed*.37,SPINS[sl.seed%SPINS.length],sl.seed%3===0?a1:ink,u);
+    else if(sl.type==='strip')strip(c,s,t,sl.v,ink,a1,i);
+    else if(sl.type==='pix')pixel(c,s,t,sl.seed);
+    else if(sl.type==='typing')typing(c,s,t,ink);
+    else if(sl.type==='term')term(c,s,t,stillFrame,fx.lines||[],u,a1)});
+  grain(c,W,H,t)
+}
+
+/* derived */
+const prettyModel=m=>{const r=/claude-(?:\d-)?([a-z]+)-(\d+)(?:-(\d+))?/i.exec(m);return r?r[1][0].toUpperCase()+r[1].slice(1)+' '+r[2]+(r[3]&&r[3].length<3?'.'+r[3]:''):m.replace(/^gpt/i,'GPT')};
+const toolName=n=>TOOLN[n]||n.replace(/[_-]+/g,' ').slice(0,18);
+const langName=e=>LANG[e.toLowerCase()]||e.toUpperCase();
+const pname=(n,i)=>hide?'Project '+String.fromCharCode(65+i):(n==='home'?'Home folder':n);
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+function peak(d){if(!d.heat)return null;let best=[0,0,-1],tot=0,night=0;d.heat.forEach((r,di)=>r.forEach((v,hr)=>{tot+=v;if(hr>=21||hr<4)night+=v;if(v>best[2])best=[di,hr,v]}));return tot?{day:best[0],hour:best[1],night:Math.round(night*100/tot)}:null}
+const hr12=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
+function persona(d){
+  if(d.persona)return d.persona;
+  const pk=peak(d),hr=pk?pk.hour:14,time=hr>=22||hr<4?'Midnight':hr<9?'Early':hr<17?'Daylight':'Evening';
+  const t=Object.fromEntries(d.tools.map(x=>[x.name,x.n])),g=k=>k.reduce((a,n)=>a+(t[n]||0),0);
+  const r=[['Operator',g(['Bash'])],['Builder',g(['Edit','Write','MultiEdit'])],['Navigator',g(['claude-in-chrome','Claude_Browser','WebSearch','WebFetch','browser','web'])],['Researcher',g(['Read','Grep','Glob'])],['Conductor',g(['Agent','Task'])*20]].sort((a,b)=>b[1]-a[1])[0];
+  return `The ${time} ${r[1]?r[0]:'Thinker'}`;
+}
+function edition(d){return {'claude-code':'Claude Code',codex:'Codex',chatgpt:'ChatGPT',claude:'Claude',gemini:'Gemini',deepseek:'DeepSeek'}[d.src]||AIS[skin]}
+function dayVals(d){let a=d.days.length?d.days.slice():d.months.flatMap(v=>Array(30).fill(v));const f=Math.max(0,a.findIndex(v=>v>0));a=a.slice(f);const srt=a.filter(Boolean).sort((x,y)=>x-y),mx=Math.max(1,srt[Math.floor(srt.length*.9)]||0),rings=[];
+  if(d.days.length)for(let m=1;m<12;m++){const i=Math.round((new Date(d.year,m,1)-new Date(d.year,0,1))/864e5)-f;if(i>0&&i<a.length)rings.push([i/a.length,m%2?'':MO[m].toUpperCase()])}
+  return {data:a.map(v=>Math.min(1,Math.sqrt(v/mx))),rings,start:new Date(d.year,0,1+f).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase()}}  // scaled to a busy day, not the one record day
+function weekly(d){let a=d.days.length?Array.from({length:Math.ceil(d.days.length/7)},(_,w)=>d.days.slice(w*7,w*7+7).reduce((x,y)=>x+y,0)):d.months.flatMap(m=>[m,m,m,m]);
+  const f=a.findIndex(v=>v>0);if(f>0)a=a.slice(f);const m=Math.max(1,...a);return a.map(v=>Math.sqrt(v/m))}
+
+/* slides */
+function slides(d){
+  const A=h(edition(d)),U=d.unit,T=d.tokens.total,pk=peak(d),P=persona(d),nm=h(nameOverride||d.name),est=d.est?'≈':'',sk=hide||!d.topics.length,cc=['claude-code','codex','sample'].includes(d.src);
+  const mx=Math.max(...d.months),pi=d.months.indexOf(mx),S=[],add=(fx,html)=>S.push([fx,html]),kick=s=>`<p class="kick">${s}</p>`;
+  // 1 cover: the year as a sunflower of days
+  add({kind:'bloom',...dayVals(d)},`<div class="art"></div>${kick(`${nm?nm+'’s year':'Your year'} with ${A}`)}
+    <h2 class="h1"><i>A year,</i> one seed a day, from ${full(d.prompts||d.sessions)} ${d.prompts?'prompts':'chats'}.</h2><div class="rule"></div>
+    <div class="trio"><div><b>${est}${short(T||d.sessions)}</b><span>${U}</span></div><div><b>${full(d.sessions)}</b><span>${cc?'sessions':'chats'}</span></div><div><b>${full(d.active)}</b><span>active days</span></div></div>`);
+  // 2 tokens: the dot wave
+  if(T){const parts=[['Output',d.tokens.output],['Cache read',d.tokens.cache_read],['Cache write',d.tokens.cache_write],['Input',d.tokens.input]].filter(p=>p[1]);
+    add({kind:'wave',data:d.months},`<div class="art"></div>${kick('Tokens through '+A)}<p class="hero">${est}${short(T)}</p>
+    <p class="txt">${est}${full(T)} tokens, read and written. About ${T*.75>=9e4?full(T*.75/9e4)+' novels':full(Math.max(1,T*.75/300))+' pages'} of text.</p>
+    ${parts.length>1?`<div class="minis">${parts.map(([k,v])=>`<div><span>${k}</span><b>${short(v)}</b></div>`).join('')}</div>`:''}`)}
+  // 3 numbers: editorial
+  const nums=[d.cost&&['$'+full(d.cost),'at API prices',.82],d.lines.added&&['+'+short(d.lines.added),'lines of code',.64],d.think&&[Math.round(d.think)+'h','AI thinking time',.46],d.prompts&&[full(d.prompts),'prompts typed',.72],d.files.created&&[full(d.files.created),'new files',.38],d.commands&&[short(d.commands),'commands run',.56]].filter(Boolean).slice(0,4);
+  if(nums.length>=2)add({kind:'rings',light:1},`<div class="art"></div>${kick('By the numbers')}<h2 class="h1"><i>A big</i> year.</h2>
+    <div class="ed">${nums.map(([b,s,v])=>`<div><b>${b}</b><span>${s}</span><i class="slot strip" data-slot="strip" data-v="${v}"></i></div>`).join('')}</div>`);
+  // 4 topics: tracking boxes
+  if(!sk){const t3=d.topics.slice(0,3);
+    add({kind:'track',words:d.topics.slice(0,6)},`<div class="art"></div>${kick('What you talked about')}<h2 class="h1"><i>Mostly,</i> ${h(t3[0].w)}.</h2>
+    <p class="txt">Tracked across ${full(d.prompts||d.sessions)} prompts. ${t3.map(t=>`${h(cap(t.w))}${t.n?' '+full(t.n):''}`).join(' · ')}.</p>`)}
+  // 5 months: paper list
+  const mts=d.month_topics.map((w,i)=>[i,w]).filter(([,w])=>w.length);
+  const lab=[];d.months.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).forEach(([v,i])=>{if(v&&d.month_topics[i][0]&&lab.length<3&&lab.every(([j])=>Math.abs(i-j)>=3))lab.push([i,cap(d.month_topics[i][0])])});
+  if(!sk&&mts.length>=3)add({kind:'ridges',light:1,data:d.months,labels:lab},`<div class="art"></div>${kick('Month by month')}<h2 class="h1"><i>Your year,</i> in topics.</h2>
+    <div class="mlist">${mts.slice(-5).map(([i,w])=>`<div><span>${MO[i]}</span><b>${h(cap(w[0]))}${w[1]?` <i>& ${h(w[1])}</i>`:''}</b><i class="slot strip" data-slot="strip" data-v="${mx?(d.months[i]/mx).toFixed(2):.5}"></i></div>`).join('')}</div>`);
+  // 6 heaviest month: pixel blocks
+  if(mx)add({kind:'blocks',data:d.months},`<div class="art"></div>${kick('Heaviest month')}<p class="hero it" style="font-size:${MOF[pi].length>7?21:27}cqw">${MOF[pi]}</p>
+    <p class="txt">${est}${short(mx)} ${U}, ${Math.round(mx*100/(d.months.reduce((a,b)=>a+b,0)||1))}% of your year.${d.big.tokens?` Biggest single day: ${h(new Date(d.big.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}))}.`:''}</p>`);
+  // 7 projects: release cards
+  if(d.projects.length){const ps=d.projects.slice(0,4),tot=d.projects.reduce((a,p)=>a+p.tokens,0)||1;
+    add({kind:'grid'},`<div class="art"></div>${kick('Top '+(cc?'projects':'chats'))}<h2 class="h1"><i>Where the</i> hours went.</h2>
+    <div class="cards2">${ps.map((p,i)=>`<div class="card"><i class="slot pix" data-slot="pix" data-seed="${i}"></i><b>${h(pname(p.name,i))}</b><span>${p.tokens?Math.round(p.tokens*100/tot)+'% · ':''}${full(p.sessions)} ${cc?'sessions':'messages'}</span><div class="btns"><em>${i?'Open':'No. 1'}</em><u>What’s new</u></div></div>`).join('')}</div>`)}
+  // 8 built: loaders made of text
+  const built=(d.built.length?d.built:d.projects.map(p=>p.name)).slice(0,8);
+  if(built.length&&!hide){const st=[d.lines.added&&`+${short(d.lines.added)} lines`,d.files.created&&`${full(d.files.created)} new files`].filter(Boolean);
+    add({kind:'orb'},`<div class="art"></div>${kick(`${built.length} thing${built.length>1?'s':''} · made with ${A}`)}<h2 class="h1">Things you <i>made real.</i></h2>
+    <div class="spins">${built.map((t,i)=>`<div class="card"><i class="slot spin" data-slot="spin" data-seed="${i}"></i><span>${h(t)}</span></div>`).join('')}</div>${st.length?`<p class="pill">${st.join(' · ')}</p>`:''}`)}
+  // 9 how you talk: chat
+  const tk=d.talk;
+  if(tk.questions||tk.please||tk.why){const bub=[[tk.why,'times you asked “why”'],[tk.please,'times you said “please”'],[tk.fix,'times you asked for a fix'],[tk.thanks,'thank-yous']].filter(t=>t[0]).slice(0,3);
+    add({kind:'grid'},`<div class="art"></div>${kick('How you talk to '+A)}<div class="chat">${d.opener?`<div class="me">${h(cap(d.opener))}…<small>how most of your prompts begin</small></div>`:''}<div class="ai"><i class="slot" data-slot="typing"></i></div>
+    ${bub.map(([n,s])=>`<div class="me sm"><b>${full(n)}</b>${s}</div>`).join('')}</div><h2 class="h1">${full(tk.questions)} <i>questions asked.</i></h2>`)}
+  // 10 when: dot heatmap
+  if(pk)add({kind:'heat',data:d.heat,pk},`<div class="art"></div>${kick('When you show up')}<p class="hero" style="font-size:15cqw">${DAYS[pk.day]}s, <i class="accent">${hr12(pk.hour)}</i></p>
+    <p class="txt">${pk.night}% of your prompts come after 9 PM.${d.streak>1?` Longest streak: ${d.streak} days in a row.`:''}</p>`);
+  // 11 stack: terminal
+  if(d.tools.length||d.models.length){const merged={};d.tools.forEach(x=>{const k=toolName(x.name);merged[k]=(merged[k]||0)+x.n});const tt=Object.values(merged).reduce((a,b)=>a+b,0)||1,mt=Object.entries(merged).slice(0,4),mm=d.models.reduce((a,m)=>a+m.tokens,0)||1;
+    const lines=[`$ wrapped --year ${d.year}`,...mt.map(([k,v])=>`$ run ${k.toLowerCase().replace(/ /g,'-')}  // ${Math.round(v*100/tt)}%`),...(d.langs.length?[`$ lang ${d.langs.slice(0,4).map(l=>langName(l.ext).toLowerCase()).join(' ')}`]:[]),...d.models.slice(0,2).map(m=>`$ model ${prettyModel(m.name).toLowerCase().replace(/ /g,'-')}  // ${Math.round(m.tokens*100/mm)}%`)];
+    add({kind:'orb',lines},`<div class="art"></div>${kick(cc?'How you built it':'What you used')}<div class="term"><div class="tb"><i></i><i></i><i></i><span>${cc?'zsh':'features'} — wrapped</span></div><i class="slot termslot" data-slot="term"></i></div>
+    <h2 class="h1">${mt[0]?h(mt[0][0]):'Conversation'}, <i>mostly.</i></h2>${mt.length?`<div class="minis">${mt.map(([k,v])=>`<div><span>${h(k)}</span><b>${Math.round(v*100/tt)}%</b></div>`).join('')}</div>`:''}`)}
+  // 12 share
+  const p0=d.projects[0],cells=[[est+short(T||d.sessions),U],[mx?MOF[pi]:'','heaviest month'],[!hide&&p0?pname(p0.name,0):'','No. 1 project'],[!sk&&d.topics[0]?cap(d.topics[0].w):'','top topic'],[d.streak>1?d.streak+' days':'','longest streak']].filter(c=>c[0]).slice(0,4);
+  add({kind:'tree',data:weekly(d)},`<div class="art"></div>${kick(`${nm?nm+'’s':'My'} ${d.year} with ${A}`)}<h2 class="h1 it">${h(P)}</h2><div class="rule"></div>
+    <div class="quad">${cells.map(([b,s])=>`<div><b>${h(b)}</b><span>${h(s)}</span></div>`).join('')}</div><p class="pill">Make yours · ${SITE}</p>`);
+  N=S.length;
+  FX=S.map(([fx])=>({...fx,box:[.07,.12,.86,.4],slots:[]}));
+  return S.map(([fx,html],i)=>`<section class="slide${fx.light?' lt':''}" aria-label="Slide ${i+1} of ${N}"><canvas class="fx" aria-hidden="true"></canvas>
+    <div class="top"><span class="brand">${logo?`<img src="${logo}" alt="">`:'<i></i>'}${A}</span><span>N°${pad(i+1)} / ${pad(N)}</span></div><div class="sb">${html}</div></section>`)
+}
+
+/* the art and the small pieces sit where the layout leaves room: measured as fractions of the slide */
+function measure(){[...track.children].forEach((s,i)=>{const r=s.getBoundingClientRect();if(!r.width||!FX[i])return;
+  const rel=e=>{const b=e.getBoundingClientRect();return[(b.left-r.left)/r.width,(b.top-r.top)/r.height,b.width/r.width,b.height/r.height]};
+  const art=s.querySelector('.art');if(art)FX[i].box=rel(art);
+  FX[i].slots=[...s.querySelectorAll('[data-slot]')].map(e=>({type:e.dataset.slot,r:rel(e),v:+e.dataset.v||0,seed:+e.dataset.seed||0}))})}
+function paint(i,t,stillFrame){const s=track.children[i];if(!s||!FX[i])return;const cv=s.querySelector('canvas.fx'),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(s.clientWidth*dpr),hh=Math.round(s.clientHeight*dpr);
+  if(!w)return;if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}drawFx(cv.getContext('2d'),w,hh,FX[i],t,stillFrame)}
+function paintAll(){measure();for(let i=0;i<N;i++)paint(i,2.5,true)}
+let since=performance.now(),lastF=0;
+function loop(now){requestAnimationFrame(loop);if(still.matches||busy||document.hidden||now-lastF<33)return;lastF=now;paint(cur,(now-since)/1000,false)}
+requestAnimationFrame(loop);
+const fontsReady=()=>Promise.all(['italic 40px "Instrument Serif"','40px "Instrument Serif"','500 20px "JetBrains Mono"','400 20px "JetBrains Mono"'].map(f=>document.fonts.load(f))).catch(()=>{}).then(()=>document.fonts.ready);
+
+function render(){
+  document.body.dataset.skin=skin;
+  track.innerHTML=slides(D).join('');
+  pager.innerHTML=Array.from({length:N},()=>'<i></i>').join('');
+  $('sample').hidden=!isSample;
+  document.querySelectorAll('#chips input').forEach(r=>r.checked=r.value===skin);
+  go(Math.min(cur,N-1),true);
+  paintAll();fontsReady().then(paintAll);socials();
+}
+function mark(){[...pager.children].forEach((x,i)=>x.classList.toggle('cur',i===cur));since=performance.now();if(still.matches)paint(cur,2.5,true)}
+function go(i,instant){cur=Math.max(0,Math.min(N-1,i));track.scrollTo({left:cur*track.clientWidth,behavior:instant||still.matches?'auto':'smooth'});mark()}
+function msg(el,t,bad){el.textContent=t;el.className='msg'+(bad?' bad':'')}
+function load(raw,label){D=norm(raw);isSample=false;skin=D.ai;cur=0;render();msg($('msg'),label);try{localStorage.setItem('aiw4',JSON.stringify(raw))}catch{}}
+function promptText(){return `Make my "AI Wrapped" for ${YEAR} from your memory and our past chats. Where you can't count, give an honest estimate. Leave out anything private (health, money, other people's names).
+
+Reply with only this JSON:
+{"name":"my first name","ai":"gemini, perplexity, chatgpt or claude","year":${YEAR},"unit":"chats",
+"sessions":0,"prompts":0,"active_days":0,"streak":0,
+"months":[12 numbers: chats per month, Jan to Dec],
+"topics":[{"w":"one word I talked about most","n":0}],
+"month_topics":[12 lists of 1-2 words: what I talked about each month],
+"projects":[{"name":"project, max 3 words","tokens":0}],
+"built":["up to 8 things I made with your help, max 4 words each"],
+"tools":[{"name":"kind of help, e.g. Coding","n":0}],
+"talk":{"questions":0,"please":0,"why":0,"thanks":0},
+"persona":{"title":"The ... (2-3 word title)"}}
+
+topics: my top 8. projects: my top 5, tokens = rough share out of 100.`}
+
+/* events */
+$('chips').innerHTML=Object.keys(AIS).map(k=>`<label class="chip"><input type="radio" name="ai" value="${k}"><span class="sw" style="background:${ACC[k]}"></span>${AIS[k]}</label>`).join('');
+$('chips').addEventListener('change',e=>{skin=e.target.value;render()});
+$('hide').onchange=e=>{hide=e.target.checked;render()};
+$('nm').oninput=e=>{nameOverride=e.target.value.trim();render()};
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){msg($('msg'),'Use a logo under 2 MB.',true);return}const r=new FileReader();r.onload=()=>{logo=r.result;$('nologo').hidden=false;try{localStorage.setItem('aiwlogo',logo)}catch{}render()};r.readAsDataURL(f)};
+$('nologo').onclick=()=>{logo='';$('logo').value='';$('nologo').hidden=true;try{localStorage.removeItem('aiwlogo')}catch{}render()};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+let raf=0;track.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(i!==cur){cur=i;mark()}})});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const ro=new ResizeObserver(()=>{go(cur,true);paintAll()});ro.observe(track);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('p-'+x.dataset.t).hidden=x!==b})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.previousElementSibling.textContent,b,'Copy')});
+$('prompt').textContent=promptText();
+async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1600)}catch{btn.textContent='Copy blocked: select and copy by hand'}}
+$('copyp').onclick=()=>copy(promptText(),$('copyp'),'Copy prompt');
+async function pyText(){const r=await fetch('wrapped.py');if(!r.ok)throw new Error('script not found');return r.text()}
+$('copypy').onclick=async()=>{try{copy(await pyText(),$('copypy'),'Copy script')}catch(e){msg($('pymsg'),'Could not load the script: '+e.message,true)}};
+$('getpy').onclick=async()=>{try{const t=await pyText();const dl=await dlP;if(!dl)throw new Error('Saving files is off here; use Copy script.');await dl.save({filename:'wrapped.py',data:new Blob([t],{type:'text/x-python'})});msg($('pymsg'),'Saved wrapped.py.')}catch(e){msg($('pymsg'),e.message,true)}};
+async function readFiles(files){
+  const m=$('msg');
+  try{let total=0;for(const f of files)total+=f.size;msg(m,`Reading ${(total/1e6).toFixed(1)} MB…`);
+    const all=[];
+    for(const f of files){
+      if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const got=await unzip(f,WANT);if(!got.length)throw new Error('No chats found in that zip. Is it the export from ChatGPT, Claude, Gemini or DeepSeek?');for(const g of got)all.push(JSON.parse(g.text))}
+      else all.push(JSON.parse(await f.text()))}
+    if(all.length===1&&!Array.isArray(all[0])&&!all[0].conversations){load(all[0],'Done. Swipe through your slides.');return}
+    const items=all.flatMap(j=>Array.isArray(j)?j:(j.conversations||[])),act=items.some(i=>i&&typeof i.title==='string'&&i.time&&!i.mapping&&!i.chat_messages),what=(act?'prompt':'conversation')+(items.length>1?'s':'');
+    msg(m,`Counting ${full(items.length)} ${what}…`);await new Promise(r=>setTimeout(r,30));
+    const {msgs,src}=act?activityMsgs(items):exportMsgs(items);
+    load(aggregate(msgs,src),`Done: ${full(items.length)} ${what}. Tokens are estimates.`)}
+  catch(e){msg(m,e instanceof SyntaxError?'That file is not valid JSON. Drop the .zip from your export, or the file the script made.':e.message,true)}
+}
+const drop=$('drop');
+$('file').onchange=e=>e.target.files.length&&readFiles([...e.target.files]);
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>e.dataTransfer.files.length&&readFiles([...e.dataTransfer.files]));
+$('make').onclick=()=>{try{const t=ta.value,i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0)throw new Error('No JSON found.');load(JSON.parse(t.slice(i,j+1)),'Done. Swipe through your slides.')}catch(e){msg($('msg'),e instanceof SyntaxError?'The JSON is broken (often a missing comma). Ask the AI for "valid JSON only".':e.message,true)}};
+
+/* export: the words are photographed once, the art is drawn live underneath at 1080 × 1920 */
+async function textLayer(i){
+  const wrap=document.createElement('div');wrap.className='phone';wrap.dataset.skin=skin;wrap.style.cssText='position:fixed;left:-10000px;top:0;width:360px';
+  const sl=track.children[i].cloneNode(true);sl.querySelector('canvas').remove();sl.style.cssText='width:360px;height:640px;flex:none;background:transparent';wrap.append(sl);document.body.append(wrap);
+  try{return await html2canvas(sl,{scale:3,backgroundColor:null,logging:false})}finally{wrap.remove()}
+}
+function frame(c,i,t,layer,fade,stillFrame){drawFx(c,1080,1920,FX[i],t,stillFrame);const a=fade?Math.min(1,t/.5):1,e=1-(1-a)**3;c.globalAlpha=e;c.drawImage(layer,0,(1-e)*30,1080,1920);c.globalAlpha=1}
+const caption=()=>`My ${D.year} with ${edition(D)}: ${D.est?'≈':''}${short(D.tokens.total||D.sessions)} ${D.unit}. ${persona(D)}. Make yours: https://${SITE} #AIWrapped`;
+function socials(){const t=encodeURIComponent(caption()),u=encodeURIComponent('https://'+SITE);
+  $('sx').href=`https://twitter.com/intent/tweet?text=${t}`;$('sli').href=`https://www.linkedin.com/sharing/share-offsite/?url=${u}`;$('swa').href=`https://wa.me/?text=${t}`;$('sth').href=`https://www.threads.net/intent/post?text=${t}`;$('sfb').href=`https://www.facebook.com/sharer/sharer.php?u=${u}`}
+async function deliver(blob,name,kind,share){
+  const sm=$('smsg'),box=$('shot'),file=new File([blob],name,{type:blob.type}),canShare=!!navigator.canShare?.({files:[file]}),send=()=>navigator.share({files:[file],text:caption()});
+  box.innerHTML='';
+  if(share&&canShare){try{await send();msg(sm,'Shared. Thanks for spreading it.');return}catch(e){if(e.name==='AbortError'){msg(sm,'Share cancelled.');return}}}
+  const dl=await dlP;let saved=false;
+  if(dl){try{await dl.save({filename:name,data:blob});saved=true}catch{}}
+  else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();saved=true}
+  const el=document.createElement(kind);el.src=URL.createObjectURL(blob);if(kind==='video'){el.controls=true;el.playsInline=true;el.muted=true}else el.alt='Your Wrapped slide';box.append(el);
+  if(canShare){const b=document.createElement('button');b.className='go';b.textContent='Share it';b.style.marginTop='10px';b.onclick=()=>send().catch(()=>{});box.append(b)}
+  msg(sm,saved?`Saved ${name}.${share?' Now pick a site below and attach it, or post it from the Instagram or TikTok app.':''}`:kind==='video'?'Open the video menu (⋮) or long-press to save it.':'Right-click or long-press the image to save it.')
+}
+async function job(fn){if(busy)return;if(!window.html2canvas){msg($('smsg'),'The image tool did not load. Reload the page and try again.',true);return}
+  const btns=[...document.querySelectorAll('#post button')];busy=true;btns.forEach(b=>b.disabled=true);
+  try{await fontsReady();measure();await fn()}catch(e){msg($('smsg'),'Could not make it: '+e.message,true)}finally{busy=false;btns.forEach(b=>b.disabled=false)}}
+const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const layer=await textLayer(i),cv=document.createElement('canvas');cv.width=1080;cv.height=1920;frame(cv.getContext('2d'),i,2.5,layer,false,true);
+  await deliver(await new Promise(r=>cv.toBlob(r,'image/png')),`my-ai-wrapped-${i+1}.png`,'img',share)});
+const record=(list,dur,share)=>job(async()=>{
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('this browser cannot record video. Try Chrome or Safari.');
+  const sm=$('smsg'),layers=[];for(const i of list){msg(sm,`Preparing slide ${layers.length+1} of ${list.length}…`);layers.push(await textLayer(i))}
+  const mime=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
+  const c=cv.getContext('2d'),rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);
+  frame(c,list[0],0,layers[0],true,false);rec.start(250);const t0=performance.now(),total=list.length*dur;
+  await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000,k=Math.floor(t/dur);if(k>=list.length)return res();const lt=t-k*dur;
+    frame(c,list[k],lt,layers[k],true,false);if(lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,1080,1920)}
+    msg(sm,`Recording… ${Math.ceil(total-t)} s left. Keep this tab open.`);requestAnimationFrame(step)};step()});
+  rec.stop();await stopped;cv.remove();
+  const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),list.length>1?`my-ai-wrapped-story.${ext}`:`my-ai-wrapped-${list[0]+1}.${ext}`,'video',share);
+  if(ext==='webm')msg(sm,$('smsg').textContent+' This browser saves .webm; Instagram wants .mp4, so record in Chrome 126+ or Safari for that.')});
+const all=()=>[...Array(N).keys()];
+$('shareCard').onclick=()=>shoot(N-1,true);$('shareStory').onclick=()=>record(all(),3.4,true);
+$('save').onclick=()=>shoot(cur);$('vidOne').onclick=()=>record([cur],5);$('vidAll').onclick=()=>record(all(),3.4);
+$('copycap').onclick=()=>copy(caption(),$('copycap'),'Copy caption');
+$('forget').onclick=()=>{try{localStorage.removeItem('aiw4');localStorage.removeItem('aiwlogo')}catch{}logo='';D=norm(SAMPLE);isSample=true;skin='claude';render();msg($('msg'),'Forgotten. This browser no longer holds your Wrapped.')};
+
+/* a dot-matrix coffee cup for the support card */
+function cup(t){const cv=$('cup'),c=cv.getContext('2d'),u=10,ink=getComputedStyle(document.body).color,a1=ACC[skin];c.clearRect(0,0,240,240);
+  for(let y=0;y<24;y++)for(let x=0;x<24;x++){const X=x+.5,Y=y+.5;let a=0,col=ink;
+    if(Y>11&&Y<20&&X>5+(Y-11)*.3&&X<17-(Y-11)*.3){a=1;if(Y<12.6)col=a1}
+    else if(X>16.6&&Math.abs(Math.hypot(X-17,Y-14.6)-2.4)<.75)a=1;
+    else if(Y>20.5&&Y<21.6&&X>3&&X<19)a=.8;
+    else if(Y>2&&Y<10)for(const sx of[8.5,11,13.5]){if(Math.abs(X-(sx+Math.sin(Y*.8+t*1.6+sx)*1.2))<.6)a=.25+.45*(Y-2)/8}
+    if(a){c.fillStyle=col;c.globalAlpha=a;dot(c,x*u+u/2,y*u+u/2,u*.34)}}
+  c.globalAlpha=1}
+let lastCup=0;(function cupLoop(now){requestAnimationFrame(cupLoop);if(document.hidden||now-lastCup<80)return;lastCup=now;cup(still.matches?0:now/1000)})(0);
+
+D=norm(SAMPLE);
+try{const s=window.AIW_DATA?null:localStorage.getItem('aiw4');if(window.AIW_DATA){D=norm(window.AIW_DATA);isSample=false;skin=D.ai}else if(s){D=norm(JSON.parse(s));isSample=false;skin=D.ai}logo=localStorage.getItem('aiwlogo')||'';if(logo)$('nologo').hidden=false}catch{}
+render();
+}
+</script>
+</body>
+</html>

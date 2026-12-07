@@ -1,0 +1,5 @@
+# personal Wrapped files hold private data: never commit them
+my-ai-wrapped-*
+*.json
+.DS_Store
+.t/
