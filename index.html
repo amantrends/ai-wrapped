@@ -778,9 +778,9 @@ function overlay(c,p,light){const W=c.canvas.width,H=c.canvas.height;
 /* music: produced tracks made for this page with ACE-Step (MIT licence, so the output is ours to share and yours to post).
    Each video slide lasts exactly two bars of the chosen track and starts on a downbeat, so every new slide lands on the beat. */
 const TRACKS={
-  pop:{l:'Feel-good pop',f:'music/pop.m4a',slide:3.754,start:0,hint:'Bright, catchy pop. Every new slide lands on the beat.'},
-  cinematic:{l:'Cinematic',f:'music/cinematic.m4a',slide:3.749,start:0,hint:'Drums, strings and brass, like a trailer for your year.'},
-  trap:{l:'Hip-hop',f:'music/trap.m4a',slide:3.43,start:0,hint:'Hard 808s and hi-hats, made for flexing your numbers.'}};
+  pop:{l:'Feel-good pop',f:'music/pop.mp4',slide:3.754,start:0,hint:'Bright, catchy pop. Every new slide lands on the beat.'},
+  cinematic:{l:'Cinematic',f:'music/cinematic.mp4',slide:3.749,start:0,hint:'Drums, strings and brass, like a trailer for your year.'},
+  trap:{l:'Hip-hop',f:'music/trap.mp4',slide:3.43,start:0,hint:'Hard 808s and hi-hats, made for flexing your numbers.'}};
 const MUSIC={...Object.fromEntries(Object.entries(TRACKS).map(([k,t])=>[k,t.l])),none:'No music',own:'My own song'};
 const offline=location.protocol==='file:',WEB='Music plays on the website: open '+SITE+' and drop your my-ai-wrapped .json file there.';
 const MHINT={none:'Silent. Pick this to add a trending sound inside Instagram or TikTok.'+(offline?' '+WEB:''),own:'Pick a song you have the rights to. It plays from the start and fades out at the end.'};
