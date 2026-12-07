@@ -27,14 +27,18 @@ Works with Claude Code, Codex, ChatGPT, Claude, Gemini and DeepSeek. For Perplex
 | How you built it | Terminal, browser, images, web search: the features you used most |
 | Share card | Your persona and your year, ready to post |
 
-Save any slide, or the whole story as one video, in four sizes:
+Save any slide, or the whole story as one video, in four sizes. Each size gets its own layout, not a phone card in a frame:
 
-| Size | Fits |
-|---|---|
-| Story 9:16 (1080 × 1920) | Instagram and WhatsApp stories, Reels, TikTok, YouTube Shorts |
-| Instagram post 4:5 (1080 × 1350) | The Instagram feed |
-| Square 1:1 (1080 × 1080) | LinkedIn, Facebook |
-| X · YouTube 16:9 (1920 × 1080) | X, YouTube. Your edition, persona and top numbers sit beside the slides, with a progress bar |
+| Size | Fits | Layout |
+|---|---|---|
+| Story 9:16 (1080 × 1920) | Instagram and WhatsApp stories, Reels, TikTok, YouTube Shorts | The phone slides |
+| Landscape 16:9 (1920 × 1080) | X, YouTube, LinkedIn | Words on the left, the data art across the right |
+| Square 1:1 (1080 × 1080) | LinkedIn, Instagram, Facebook | Art on top, words below |
+| Instagram post 4:5 (1080 × 1350) | The Instagram feed | Art on top, words below |
+
+In the wider sizes the video plays as one film: every shot pushes in slowly, the art melts into the next scene, and one line tracks progress.
+
+**Music.** Pick Lo-fi, Synthwave or Ambient, and the page writes a track from your own numbers: your app sets the key, your busiest hour picks major or minor, your totals pick the chords and your months play the melody. So no two Wrappeds sound the same, and the music is yours to post. You can also add your own song (use one you have the rights to), or pick no music and add a trending sound inside Instagram or TikTok.
 
 On a phone, **Share** opens Instagram, WhatsApp, X and the rest directly.
 

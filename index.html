@@ -132,6 +132,12 @@ textarea{width:100%;min-height:150px;padding:14px;font-size:16px;resize:vertical
 .chip input{position:absolute;opacity:0;width:1px;height:1px}
 .chip:has(input:checked){border-color:var(--ink)}
 .chip small{font:500 11px "JetBrains Mono",monospace;color:var(--mute)}
+.lbl{display:block;font:500 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+/* export layouts for the other sizes: the same slide, laid out again for that frame */
+.slide.film .top>span:last-child{display:none}
+.slide.land{display:grid;grid-template-columns:minmax(0,var(--col,47%)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:7cqw;padding:6cqw 7cqw}
+.slide.land>.sb{grid-column:1;grid-row:2;justify-content:safe center;overflow:hidden}
+.slide.land>.art{grid-column:2;grid-row:1/3;min-height:0}
 .sw{width:14px;height:14px;border-radius:50%}
 .rowb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .msg{font-size:14px;margin:0}
@@ -227,9 +233,11 @@ footer.site{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 </section>
 <section>
 <h2><span>03</span>Share it</h2>
-<p>Pick a size, then save or share. On a phone, Share opens Instagram, WhatsApp, X and the rest directly. The whole-story video records live in about 40 seconds.</p>
+<p>Pick a size and the music, then save or share. Every size gets its own layout. On a phone, Share opens Instagram, WhatsApp, X and the rest directly. The whole-story video records live in about 40 seconds.</p>
 <div id="post">
-<div class="chipset" id="sizes" role="radiogroup" aria-label="Size"></div>
+<span class="lbl">Size</span><div class="chipset" id="sizes" role="radiogroup" aria-label="Size"></div>
+<span class="lbl">Music</span><div class="chipset" id="musics" role="radiogroup" aria-label="Music"></div>
+<div class="rowb"><button id="listen">▶ Listen</button><span class="hint" id="musichint" style="margin:0!important;color:var(--mute)"></span><input type="file" id="song" accept="audio/*" hidden></div>
 <div class="rowb"><button class="go" id="shareCard">Share my card</button><button class="go" id="shareStory">Share the video</button></div>
 <div class="rowb"><button id="save">This slide · image</button><button id="vidOne">This slide · video</button><button id="vidAll">Whole story · video</button></div>
 </div>
@@ -482,6 +490,34 @@ const SCN={
       c.font=`italic 400 ${l.fz}px "Instrument Serif",serif`;c.fillStyle=C.ivory;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(l.s,l.x,l.y);
       c.font=`500 ${u*2.1}px "JetBrains Mono",monospace`;c.fillStyle=a1;c.fillText(`ID-${pad(i+1)}${l.o.n?'  ·  '+full(l.o.n):''}`,l.rx,l.ry-u*1.1)});
     c.globalAlpha=1},
+  // the topics as a periodic table: rank is the atomic number, the count is the mass, No. 1 gets the big tile
+  table(c,g){const [bx,by,bw,bh]=g.box,ws=g.fx.words.slice(0,5),u=g.u,a1=acc(),gp=u*1.6;if(!ws.length)return;
+    const s=Math.min((bw-gp*3)/4,(bh-gp)/2),x0=bx+(bw-(s*4+gp*3))/2,y0=by+(bh-(s*2+gp))/2,used=new Set();
+    const sym=w=>{w=w.replace(/[^a-z]/gi,'')||'x';for(const k of [1,2,3,4,5]){const y=w[0].toUpperCase()+(w[k]||'').toLowerCase();if(!used.has(y)){used.add(y);return y}}return w.slice(0,2)};
+    const spots=[[0,0,2],[2,0,1],[3,0,1],[2,1,1],[3,1,1]];
+    ws.forEach((o,i)=>{const [cx,cy,sp]=spots[i],x=x0+cx*(s+gp),y=y0+cy*(s+gp),w=sp*s+(sp-1)*gp,e=g.still?1:Math.max(0,Math.min(1,(g.t-.15*i)/.6)),k=1-(1-e)**3;if(!e)return;
+      c.save();c.globalAlpha=k;c.translate(x+w/2,y+w/2);c.scale(.92+.08*k,.92+.08*k);c.translate(-w/2,-w/2);
+      if(!i){const gr=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w*.7);gr.addColorStop(0,a1+'38');gr.addColorStop(1,a1+'00');c.fillStyle=gr;c.fillRect(-w*.2,-w*.2,w*1.4,w*1.4)}
+      c.fillStyle='rgba(239,234,224,.035)';c.fillRect(0,0,w,w);c.strokeStyle=i?'rgba(239,234,224,.22)':a1;c.lineWidth=Math.max(1,u*(i?.14:.22));c.strokeRect(0,0,w,w);if(!i)ticks(c,-u*.8,-u*.8,w+u*1.6,w+u*1.6,u*2);
+      const pd=w*.09,fs=u*(i?2.3:1.7);c.font=`500 ${fs}px "JetBrains Mono",monospace`;c.textBaseline='top';c.fillStyle=i?C.ivory:a1;c.globalAlpha=k*.75;c.textAlign='left';c.fillText(String(i+1),pd,pd);
+      if(o.n){c.textAlign='right';c.fillText(short(o.n),w-pd,pd)}
+      c.globalAlpha=k;c.textAlign='center';c.textBaseline='alphabetic';c.font=`400 ${w*.46}px "Instrument Serif",serif`;c.fillStyle=i?C.ivory:a1;c.fillText(sym(o.w),w/2,w*.64);
+      c.font=`500 ${fs}px "JetBrains Mono",monospace`;c.fillStyle=C.ivory;c.globalAlpha=k*.6;let nm=o.w.toUpperCase();while(nm.length>3&&c.measureText(nm).width>w-pd*2)nm=nm.slice(0,-2)+'…';c.fillText(nm,w/2,w-pd);
+      if(!i&&!g.still){const ly=((g.t*.35)%1)*w;c.globalAlpha=.25;c.fillStyle=a1;c.fillRect(0,ly,w,Math.max(1,u*.2))}
+      c.restore()})},
+  // how you talk, as a voice memo: one burst of waveform per word, sized by how often you said it
+  voice(c,g){const [bx,by,bw,bh]=g.box,ws=g.fx.words,u=g.u,a1=acc();if(!ws.length)return;
+    const mx=Math.max(...ws.map(w=>w[1])),per=9,sp=3,tot=ws.length*per+(ws.length-1)*sp,st=bw/tot,bwid=st*.52,mid=by+bh*.56,amp=bh*.3,ph=g.still?.62:(g.t*.16)%1;
+    c.font=`500 ${u*2.1}px "JetBrains Mono",monospace`;c.textBaseline='middle';c.textAlign='left';c.fillStyle=a1;c.globalAlpha=g.still||Math.floor(g.t*2)%2?1:.35;dot(c,bx+u,by+u*2,u*.9);
+    c.globalAlpha=.7;c.fillText('REC · YOUR PROMPTS',bx+u*3,by+u*2);const tt=g.still?37:Math.floor(g.t*3);c.textAlign='right';c.fillText(`00:${pad(Math.floor(tt/60))}:${pad(tt%60)}`,bx+bw,by+u*2);
+    c.globalAlpha=.15;c.fillStyle=C.ivory;c.fillRect(bx,mid-.5,bw,1);
+    let k=0;ws.forEach(([lab,n],wi)=>{const lv=Math.pow(n/mx,.6),x0=bx+k*st;
+      for(let j=0;j<per;j++){const x=bx+(k+j)*st+(st-bwid)/2,env=Math.sin(Math.PI*(j+.5)/per)**.8,jit=.55+.45*hsh(wi,j),live=g.still?1:.85+.15*Math.sin(g.t*6+j+wi),hgt=Math.max(u*.6,amp*lv*env*jit*live);
+        c.fillStyle=(x-bx)/bw<ph?a1:C.ivory;c.globalAlpha=(x-bx)/bw<ph?1:.38;c.beginPath();c.roundRect(x,mid-hgt,bwid,hgt*2,bwid/2);c.fill()}
+      const cx=x0+per*st/2;c.globalAlpha=1;c.fillStyle=C.ivory;c.textAlign='center';c.textBaseline='alphabetic';c.font=`400 ${u*5.2}px "Instrument Serif",serif`;c.fillText(full(n),cx,mid-amp-u*2.2);
+      c.font=`500 ${u*1.9}px "JetBrains Mono",monospace`;c.globalAlpha=.55;c.fillText(`“${lab.toUpperCase()}”`,cx,mid+amp+u*3.6);
+      k+=per+sp;if(wi<ws.length-1)for(let j=0;j<sp;j++){const x=bx+(k-sp+j)*st+(st-bwid)/2;c.globalAlpha=.18;c.fillStyle=C.ivory;c.beginPath();c.roundRect(x,mid-u*.3,bwid,u*.6,bwid/2);c.fill()}});
+    const px=bx+bw*ph;c.globalAlpha=1;c.fillStyle=a1;c.fillRect(px-u*.12,mid-amp-u*1,u*.24,amp*2+u*2);dot(c,px,mid-amp-u*1,u*.6);c.globalAlpha=1},
   // pixel blocks per month, the peak month breaking apart
   blocks(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),pk=m.indexOf(mx),cw=bw/12,s=cw*.33,gp=s*.24,u=g.u,ch=bh-u*4.5,maxN=Math.max(1,Math.floor(ch/(s+gp))),e=g.still?1:1-(1-Math.min(1,g.t/1.6))**3,a1=acc();
     c.font=`500 ${u*2.2}px "JetBrains Mono",monospace`;c.textAlign='center';c.textBaseline='alphabetic';
@@ -494,12 +530,12 @@ const SCN={
     c.textAlign=px>bx+bw*.75?'right':'left';c.fillText(`PEAK · ${MO[pk].toUpperCase()}`,px+(px>bx+bw*.75?bw2/2:-bw2/2),top-p-u*1.2);
     c.globalAlpha=1},
   // 7 days × 24 hours of dots, the busiest hour boxed
-  heat(c,g){const [bx,by,bw,bh]=g.box,hm=g.fx.data,m=Math.max(1,...hm.flat()),u=g.u,lw=u*4,cw=(bw-lw)/24,ch=Math.min((bh-u*5)/7,cw*1.8),oy=by+(bh-u*5-ch*7)/2,a1=acc(),scan=(g.t*5)%26-1,pk=g.fx.pk;
+  heat(c,g){const [bx,by,bw,bh]=g.box,hm=g.fx.data,m=Math.max(1,...hm.flat()),u=g.u,lw=u*4,cw=(bw-lw)/24,ch=Math.min((bh-u*9)/7,cw*2.4),oy=by+(bh-u*5-ch*7)/2,a1=acc(),scan=(g.t*5)%26-1,pk=g.fx.pk;
     c.font=`500 ${u*2.1}px "JetBrains Mono",monospace`;c.textBaseline='middle';c.textAlign='center';
     hm.forEach((row,di)=>{c.globalAlpha=.5;c.fillStyle=C.ivory;c.fillText('MTWTFSS'[di],bx+lw/2,oy+di*ch+ch/2);
       row.forEach((v,hr)=>{const f=Math.sqrt(v/m),near=g.still?0:Math.max(0,1-Math.abs(hr-scan)/1.5);c.fillStyle=f>.72?a1:C.ivory;c.globalAlpha=v?Math.min(1,.25+.75*f+near*.25):.08+near*.15;dot(c,bx+lw+hr*cw+cw/2,oy+di*ch+ch/2,Math.min(cw,ch)*(v?.14+.3*f:.08))})});
-    c.fillStyle=C.ivory;c.globalAlpha=.45;for(const hh of [0,6,12,18])c.fillText(pad(hh),bx+lw+hh*cw+cw/2,oy+7*ch+u*2.4);
-    if(pk){const x=bx+lw+pk.hour*cw,y=oy+pk.day*ch,p=u*.6;c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.22);c.globalAlpha=1;ticks(c,x-p,y-p,cw+2*p,ch+2*p,u*1.3);c.textAlign='left';c.fillStyle=a1;c.fillText(`PEAK · ${DAYS[pk.day].slice(0,3).toUpperCase()} ${hr12(pk.hour)}`,Math.min(x+cw+p*2,bx+bw-u*24),y-p*2.4)}
+    c.fillStyle=C.ivory;c.globalAlpha=.45;for(const hh of [0,6,12,18,23])c.fillText(pad(hh),bx+lw+hh*cw+cw/2,oy+7*ch+u*2.4);
+    if(pk){const x=bx+lw+pk.hour*cw,y=oy+pk.day*ch,p=u*.6;c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.22);c.globalAlpha=1;ticks(c,x-p,y-p,cw+2*p,ch+2*p,u*1.3);const right=pk.hour>12,ly=y-p-u*2.6;c.textAlign=right?'right':'left';c.fillStyle=a1;c.fillText(`PEAK · ${DAYS[pk.day].slice(0,3).toUpperCase()} ${hr12(pk.hour)}`,right?x+cw+p:x-p,ly);c.globalAlpha=.6;c.fillRect(x+cw/2-u*.1,ly+u*1.1,u*.2,y-p-ly-u*1.4)}
     c.globalAlpha=1}
 };
 
@@ -534,7 +570,7 @@ function term(c,s,t,stillFrame,lines,u,a1){const fz=u*2.5,lh=fz*1.6,max=Math.max
   c.globalAlpha=1}
 
 function drawFx(c,W,H,fx,t,stillFrame){
-  const u=W/100,g={W,H,u,t,still:stillFrame,fx,box:fx.box.map((v,i)=>v*(i%2?H:W))},ink=fx.light?C.ink:C.ivory,a1=acc();
+  const u=Math.min(W,H)/100,g={W,H,u,t,still:stillFrame,fx,box:fx.box.map((v,i)=>v*(i%2?H:W))},ink=fx.light?C.ink:C.ivory,a1=acc();
   c.globalAlpha=1;
   if(fx.light){c.fillStyle=C.paper;c.fillRect(0,0,W,H)}else{const gr=c.createRadialGradient(W*.5,H*.35,0,W*.5,H*.35,H*.85);gr.addColorStop(0,'#18181B');gr.addColorStop(1,'#09090A');c.fillStyle=gr;c.fillRect(0,0,W,H)}
   c.textAlign='left';c.textBaseline='alphabetic';SCN[fx.kind](c,g);c.globalAlpha=1;
@@ -586,9 +622,9 @@ function slides(d){
   const nums=[d.cost&&['$'+full(d.cost),'at API prices',.82],d.lines.added&&['+'+short(d.lines.added),'lines of code',.64],d.think&&[Math.round(d.think)+'h','AI thinking time',.46],d.prompts&&[full(d.prompts),'prompts typed',.72],d.files.created&&[full(d.files.created),'new files',.38],d.commands&&[short(d.commands),'commands run',.56]].filter(Boolean).slice(0,4);
   if(nums.length>=2)add({kind:'rings',light:1},`<div class="art"></div>${kick('By the numbers')}<h2 class="h1"><i>A big</i> year.</h2>
     <div class="ed">${nums.map(([b,s,v])=>`<div><b>${b}</b><span>${s}</span><i class="slot strip" data-slot="strip" data-v="${v}"></i></div>`).join('')}</div>`);
-  // 4 topics: tracking boxes
+  // 4 topics: a periodic table of what you talked about
   if(!sk){const t3=d.topics.slice(0,3);
-    add({kind:'track',words:d.topics.slice(0,6)},`<div class="art"></div>${kick('What you talked about')}<h2 class="h1"><i>Mostly,</i> ${h(t3[0].w)}.</h2>
+    add({kind:'table',words:d.topics.slice(0,5)},`<div class="art"></div>${kick('What you talked about')}<h2 class="h1"><i>Mostly,</i> ${h(t3[0].w)}.</h2>
     <p class="txt">Tracked across ${full(d.prompts||d.sessions)} prompts. ${t3.map(t=>`${h(cap(t.w))}${t.n?' '+full(t.n):''}`).join(' · ')}.</p>`)}
   // 5 months: paper list
   const mts=d.month_topics.map((w,i)=>[i,w]).filter(([,w])=>w.length);
@@ -609,9 +645,10 @@ function slides(d){
     <div class="spins">${built.map((t,i)=>`<div class="card"><i class="slot spin" data-slot="spin" data-seed="${i}"></i><span>${h(t)}</span></div>`).join('')}</div>${st.length?`<p class="pill">${st.join(' · ')}</p>`:''}`)}
   // 9 how you talk: chat
   const tk=d.talk;
-  if(tk.questions||tk.please||tk.why){const bub=[[tk.why,'times you asked “why”'],[tk.please,'times you said “please”'],[tk.fix,'times you asked for a fix'],[tk.thanks,'thank-yous']].filter(t=>t[0]).slice(0,3);
-    add({kind:'grid'},`<div class="art"></div>${kick('How you talk to '+A)}<div class="chat">${d.opener?`<div class="me">${h(cap(d.opener))}…<small>how most of your prompts begin</small></div>`:''}<div class="ai"><i class="slot" data-slot="typing"></i></div>
-    ${bub.map(([n,s])=>`<div class="me sm"><b>${full(n)}</b>${s}</div>`).join('')}</div><h2 class="h1">${full(tk.questions)} <i>questions asked.</i></h2>`)}
+  if(tk.questions||tk.please||tk.why){
+    const said=[['please',tk.please],['why',tk.why],['fix',tk.fix],['thanks',tk.thanks],['wow',tk.wow],['sorry',tk.sorry]].filter(w=>w[1]).slice(0,5);
+    add({kind:'voice',words:said},`<div class="art"></div>${kick('How you talk to '+A)}<h2 class="h1">${full(tk.questions)} <i>questions asked.</i></h2>
+    <p class="txt">${d.opener?`Most of your prompts start with “${h(cap(d.opener))}…”. `:''}${said.some(w=>w[0]==='please'||w[0]==='why')?`You ${[tk.please&&`said please ${full(tk.please)} times`,tk.why&&`asked why ${full(tk.why)} times`].filter(Boolean).join(' and ')}.`:''}</p>`)}
   // 10 when: dot heatmap
   if(pk)add({kind:'heat',data:d.heat,pk},`<div class="art"></div>${kick('When you show up')}<p class="hero" style="font-size:15cqw">${DAYS[pk.day]}s, <i class="accent">${hr12(pk.hour)}</i></p>
     <p class="txt">${pk.night}% of your prompts come after 9 PM.${d.streak>1?` Longest streak: ${d.streak} days in a row.`:''}</p>`);
@@ -712,41 +749,81 @@ $('file').onchange=e=>e.target.files.length&&readFiles([...e.target.files]);
 drop.addEventListener('drop',e=>e.dataTransfer.files.length&&readFiles([...e.dataTransfer.files]));
 $('make').onclick=()=>{try{const t=ta.value,i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0)throw new Error('No JSON found.');load(JSON.parse(t.slice(i,j+1)),'Done. Swipe through your slides.')}catch(e){msg($('msg'),e instanceof SyntaxError?'The JSON is broken (often a missing comma). Ask the AI for "valid JSON only".':e.message,true)}};
 
-/* export: the words are photographed once, the art is drawn live underneath at 1080 × 1920 */
-async function textLayer(i){
-  const wrap=document.createElement('div');wrap.className='phone';wrap.dataset.skin=skin;wrap.style.cssText='position:fixed;left:-10000px;top:0;width:360px';
-  const sl=track.children[i].cloneNode(true);sl.querySelector('canvas').remove();sl.style.cssText='width:360px;height:640px;flex:none;background:transparent';wrap.append(sl);document.body.append(wrap);
-  try{return await html2canvas(sl,{scale:3,backgroundColor:null,logging:false})}finally{wrap.remove()}
-}
-/* sizes: the slide is always drawn at 9:16, other sizes frame it with the year's details */
-const SIZES={story:[1080,1920,'Story · Reels · TikTok','9:16'],post:[1080,1350,'Instagram post','4:5'],square:[1080,1080,'Square · LinkedIn','1:1'],wide:[1920,1080,'X · YouTube','16:9']};
+/* export: each slide is laid out again at the export size (CSS does the layout), photographed once,
+   and its art is drawn live underneath. Story keeps the phone layout; the other sizes get their own. */
+const SIZES={story:[1080,1920,'Story · Reels · TikTok','9:16'],wide:[1920,1080,'Landscape · X · YouTube · LinkedIn','16:9'],square:[1080,1080,'Square · LinkedIn · Instagram','1:1'],post:[1080,1350,'Instagram post','4:5']};
 let size='story';
-$('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<label class="chip"><input type="radio" name="size" value="${k}"${k===size?' checked':''}>${v[2]} <small>${v[3]}</small></label>`).join('');
-$('sizes').onchange=e=>size=e.target.value;
-const BASE=document.createElement('canvas');BASE.width=1080;BASE.height=1920;
-function frame(c,i,t,layer,fade,stillFrame,k=0,n=1,p=1){
-  const [W,H]=SIZES[size],b=H===1920?c:BASE.getContext('2d');
-  drawFx(b,1080,1920,FX[i],t,stillFrame);const a=fade?Math.min(1,t/.5):1,e=1-(1-a)**3;b.globalAlpha=e;b.drawImage(layer,0,(1-e)*30,1080,1920);b.globalAlpha=1;
-  if(b!==c)dress(c,W,H,k,n,p)}
-function dress(c,W,H,k,n,p){
-  const a=acc(),ink='#EFEAE0',mute='#9A958C',wide=W>H,pad=wide?64:H>W?56:48,ch=H-2*pad,cw=ch*9/16,x=wide?Math.round(W*.08):(W-cw)/2,ed=edition(D);
-  const txt=(s,f,col,X,Y,al='left',ls='0px',max=1e4)=>{c.font=f;let z=parseFloat(f.match(/(\d+)px/)[1]);while(c.measureText(s).width>max&&z>12){z-=2;c.font=f.replace(/\d+px/,z+'px')}c.fillStyle=col;c.textAlign=al;c.letterSpacing=ls;c.fillText(s,X,Y);c.letterSpacing='0px'};
-  c.fillStyle='#0B0B0C';c.fillRect(0,0,W,H);
-  const g=c.createRadialGradient(x+cw/2,H/2,0,x+cw/2,H/2,Math.max(W,H)*.6);g.addColorStop(0,a+'30');g.addColorStop(1,a+'00');c.fillStyle=g;c.fillRect(0,0,W,H);
-  c.save();c.beginPath();c.roundRect(x,pad,cw,ch,22);c.clip();c.drawImage(BASE,x,pad,cw,ch);c.restore();
-  c.strokeStyle='rgba(239,234,224,.16)';c.lineWidth=2;c.beginPath();c.roundRect(x,pad,cw,ch,22);c.stroke();
-  if(!wide){ // narrow frames: the details run up the margins
-    c.save();c.translate(x/2,H/2);c.rotate(-Math.PI/2);txt(`MY AI WRAPPED · ${D.year} · ${ed.toUpperCase()}`,'500 22px "JetBrains Mono"',a,0,8,'center','4px',H-80);c.restore();
-    c.save();c.translate(W-x/2,H/2);c.rotate(Math.PI/2);txt(`MAKE YOURS · ${SITE}`,'500 22px "JetBrains Mono"',ink,0,8,'center','4px',H-80);c.restore();return}
-  const L=x+cw+120,R=W-110,Wd=R-L,cc=['claude-code','codex','sample'].includes(D.src);
-  txt(`MY AI WRAPPED · ${D.year}`,'500 24px "JetBrains Mono"',a,L,190,'left','5px',Wd);
-  txt(ed,'400 150px "Instrument Serif"',ink,L,340,'left','0px',Wd);
-  txt(persona(D),'italic 400 64px "Instrument Serif"',a,L,430,'left','0px',Wd);
-  const st=[[(D.est?'≈':'')+short(D.tokens.total||D.sessions),D.unit],[short(D.active),'days with AI'],[short(D.sessions),cc?'sessions':'chats']].filter((v,i)=>v[0]!=='0'&&!(i===2&&D.unit==='chats'));
-  st.forEach(([v,l],i)=>{const X=L+i*Wd/3;txt(v,'600 76px "Inter Tight"',ink,X,600,'left','0px',Wd/3-20);txt(l.toUpperCase(),'500 19px "JetBrains Mono"',mute,X,640,'left','3px',Wd/3-20)});
-  if(n>1){const gap=8,sw=(Wd-gap*(n-1))/n;for(let j=0;j<n;j++){c.fillStyle='rgba(239,234,224,.16)';c.fillRect(L+j*(sw+gap),780,sw,4);c.fillStyle=j<k?ink:a;if(j<=k)c.fillRect(L+j*(sw+gap),780,j<k?sw:sw*Math.min(1,p),4)}
-    txt(`${String(k+1).padStart(2,'0')} / ${n}`,'500 20px "JetBrains Mono"',mute,L,830,'left','3px')}
-  txt('Make yours →','500 26px "JetBrains Mono"',mute,L,H-120,'left','1px');txt(SITE,'500 26px "JetBrains Mono"',ink,L+c.measureText('Make yours → ').width+8,H-120,'left','1px')}
+const chips=(el,o,v,name)=>el.innerHTML=Object.entries(o).map(([k,x])=>`<label class="chip"><input type="radio" name="${name}" value="${k}"${k===v?' checked':''}>${Array.isArray(x)?`${x[2]} <small>${x[3]}</small>`:x}</label>`).join('');
+chips($('sizes'),SIZES,size,'size');$('sizes').onchange=e=>size=e.target.value;
+async function textLayer(i){
+  const [W,H]=SIZES[size],w=W/3,hh=H/3,lay=size==='story'?'':W>H?'land':'stk';
+  const wrap=document.createElement('div');wrap.className='phone';wrap.dataset.skin=skin;
+  const sl=track.children[i].cloneNode(true);sl.querySelector('canvas').remove();
+  if(lay){sl.classList.add('film',lay);if(lay==='land'&&sl.querySelector('.art'))sl.append(sl.querySelector('.art'))}
+  sl.style.cssText=`width:${w}px;height:${hh}px;flex:none;background:transparent`;wrap.append(sl);document.body.append(wrap);
+  const sb=sl.querySelector('.sb'),art=sl.querySelector('.art');
+  // busy slides first get a wider text column (landscape), then smaller type, until the words fit and the art keeps its room
+  const fits=()=>sb.scrollHeight<=sb.clientHeight+1&&(lay==='land'||!art||art.clientHeight>=hh*.3),tryW=cw=>{wrap.style.cssText=`position:fixed;left:-10000px;top:0;width:${cw}px`;return fits()};
+  if(lay)fit:for(const col of lay==='land'?[47,58,68]:[0]){sl.style.setProperty('--col',col+'%');for(let cw=lay==='land'?330:360;cw>=(col===68||!col?180:260);cw-=15)if(tryW(cw))break fit}
+  const r=sl.getBoundingClientRect(),rel=e=>{const b=e.getBoundingClientRect();return[(b.left-r.left)/r.width,(b.top-r.top)/r.height,b.width/r.width,b.height/r.height]};
+  const fx={...FX[i],box:art?rel(art):FX[i].box,slots:[...sl.querySelectorAll('[data-slot]')].map(e=>({type:e.dataset.slot,r:rel(e),v:+e.dataset.v||0,seed:+e.dataset.seed||0}))};
+  try{return{img:await html2canvas(sl,{scale:3,backgroundColor:null,logging:false}),fx}}finally{wrap.remove()}
+}
+function frame(c,L,t,fade,stillFrame,ta=1,art=true){const W=c.canvas.width,H=c.canvas.height;if(art)drawFx(c,W,H,L.fx,t,stillFrame);const a=fade?Math.min(1,t/.5):1,e=1-(1-a)**3;c.globalAlpha=e*ta;if(e*ta>0)c.drawImage(L.img,0,(1-e)*H/64,W,H);c.globalAlpha=1}
+// film sizes: one progress line for the whole video, and the link on landscape
+function overlay(c,p,light){const W=c.canvas.width,H=c.canvas.height;
+  if(p!=null){c.fillStyle='rgba(128,128,128,.22)';c.fillRect(0,H-6,W,6);c.fillStyle=acc();c.fillRect(0,H-6,W*p,6)}
+  if(W>H){c.font='500 22px "JetBrains Mono"';c.textAlign='right';c.fillStyle=light?'rgba(21,21,21,.6)':'rgba(239,234,224,.6)';c.fillText(SITE,W-64,H-34)}}
+
+/* music: written in the browser from the year's numbers, so every Wrapped gets its own track.
+   The app sets the key, the busiest hour picks major or minor, the totals pick the chords, the months play the tune. */
+const MUSIC={lofi:'Lo-fi',synth:'Synthwave',ambient:'Ambient',none:'No music',own:'My own song'};
+const MHINT={lofi:'Made from your numbers: your app sets the key, your busiest hour picks major or minor, your months play the tune. Free to post anywhere.',synth:'Made from your numbers, with drums and an arpeggio. Free to post anywhere.',ambient:'Made from your numbers, slow and soft. Free to post anywhere.',none:'Silent. Pick this to add a trending sound inside Instagram or TikTok.',own:'Pick a song you have the rights to. It plays from the start and fades out at the end.'};
+let music='lofi',ownBuf=null,ownName='',AC=null;
+const actx=()=>{AC=AC||new AudioContext();AC.resume();return AC};
+const mhint=()=>$('musichint').textContent=music==='own'&&ownName?`Using ${ownName}. Pick a song you have the rights to.`:MHINT[music];
+chips($('musics'),MUSIC,music,'music');mhint();
+$('musics').onchange=e=>{music=e.target.value;mhint();if(music==='own'&&!ownBuf)$('song').click()};
+$('song').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{ownBuf=await actx().decodeAudioData(await f.arrayBuffer());ownName=f.name.slice(0,40)}catch{ownBuf=null;msg($('smsg'),'That song could not be read. Try an .mp3 or .m4a file.',true)}mhint()};
+$('listen').onclick=()=>{if(music==='none'||(music==='own'&&!ownBuf))return;const ac=actx(),b=$('listen');play(ac,ac.destination,ac.currentTime+.05,10,3.4,music);b.disabled=true;setTimeout(()=>b.disabled=busy,10000)};
+function play(ac,out,t0,len,bar,style){
+  const end=t0+len,master=ac.createGain(),comp=ac.createDynamicsCompressor(),lv={lofi:1.3,synth:1.35,ambient:.95,own:.9}[style],lim=ac.createDynamicsCompressor();  // levels set by measuring each style near -14 LUFS
+  master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(lv,t0+.3);master.gain.setValueAtTime(lv,Math.max(t0+.3,end-1.6));master.gain.linearRampToValueAtTime(0,end);
+  comp.connect(master);master.connect(lim);lim.connect(out);
+  lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.1;  // a limiter, so nothing clips
+  if(style==='own'){const s=ac.createBufferSource();s.buffer=ownBuf;s.connect(comp);s.start(t0);s.stop(end);return}
+  const sr=ac.sampleRate,nb=ac.createBuffer(1,sr,sr),nd=nb.getChannelData(0);for(let i=0;i<sr;i++)nd[i]=Math.random()*2-1;
+  const rv=ac.createConvolver(),ir=ac.createBuffer(2,sr*2.6,sr);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**3}
+  rv.buffer=ir;const wet=ac.createGain();wet.gain.value=style==='ambient'?.45:.22;rv.connect(wet);wet.connect(comp);
+  const hz=m=>440*2**((m-69)/12),env=(g,t,a,pk,dec)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)};
+  const voice=(type,m,t,a,pk,dec,o={})=>{if(t>=end)return;const os=ac.createOscillator(),g=ac.createGain();os.type=type;os.frequency.value=hz(m);os.detune.value=o.det||0;let n=os;
+    if(o.lp){const f=ac.createBiquadFilter();f.frequency.value=o.lp;os.connect(f);n=f}n.connect(g);g.connect(comp);if(o.send){const s=ac.createGain();s.gain.value=o.send;g.connect(s);s.connect(rv)}
+    env(g,t,a,pk,dec);os.start(t);os.stop(t+a+dec+.05)};
+  const noise=(t,dur,type,f,pk)=>{if(t>=end)return;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;s.connect(fl);fl.connect(g);g.connect(comp);env(g,t,.002,pk,dur);s.start(t,Math.random()*.5);s.stop(t+dur+.05)};
+  const kick=t=>{if(t>=end)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);g.connect(comp);env(g,t,.003,.85,.38);o.start(t);o.stop(t+.45)};
+  const d=D,hrs=d.heat?d.heat.reduce((a,r)=>a.map((v,i)=>v+r[i]),Array(24).fill(0)):null,ph=hrs?hrs.indexOf(Math.max(...hrs)):21,night=ph>=18||ph<6;
+  const sc=night?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],pen=night?[0,3,5,7,10]:[0,2,4,7,9],root={claude:50,chatgpt:48,codex:45,gemini:52,deepseek:47,perplexity:53}[d.ai]||48;
+  const prog=[[0,5,3,4],[0,3,5,4],[5,3,0,4],[0,4,5,3]][(d.sessions+d.active+d.prompts)%4],deg=x=>root+sc[x%7]+12*Math.floor(x/7);
+  const mm=Math.max(1,...d.months),mel=d.months.map(v=>{const st=Math.round(v/mm*6);return v?root+24+pen[st%5]+12*Math.floor(st/5):0});
+  const q=bar/4,e8=bar/8,s16=bar/16;
+  for(let b=0;b*bar<len;b++){const t=t0+b*bar,ch=prog[b%4],tri=[0,2,4].map(x=>deg(ch+x)),bass=deg(ch)-12;
+    if(style==='lofi'){
+      tri.forEach(m=>{voice('sine',m+12,t,.01,.08,bar*.9,{send:.6});voice('triangle',m+12,t+q*2.5,.01,.045,q*1.2,{lp:1800,send:.5})});
+      voice('triangle',bass,t,.01,.34,q*2.2,{lp:500});voice('triangle',bass,t+q*2.5,.01,.26,q*1.3,{lp:500});
+      if(b>0){kick(t);kick(t+q*2.5);noise(t+q,.18,'bandpass',1600,.45);noise(t+q*3,.18,'bandpass',1600,.45);for(let i=0;i<8;i++)noise(t+i*e8+(i%2?e8*.18:0),.04,'highpass',7000,.1)}
+      if(b>0)for(let i=0;i<4;i++){const n=mel[(b*4+i)%12];if(n)voice('triangle',n,t+i*q,.01,.06,q*1.4,{lp:2200,send:.4})}
+    }else if(style==='synth'){
+      tri.forEach((m,j)=>voice('sawtooth',m+12,t,.3,.035,bar,{lp:1400,send:.4,det:j%2?7:-7}));
+      for(let i=0;i<16;i++)voice('square',tri[i%3]+24,t+i*s16,.003,.04,s16*.9,{lp:2600,send:.2});
+      for(let i=0;i<8;i++)voice('sawtooth',bass,t+i*e8,.005,.2,e8*.8,{lp:420});
+      if(b>0){for(let i=0;i<4;i++)kick(t+i*q);noise(t+q,.22,'bandpass',1400,.35);noise(t+q*3,.22,'bandpass',1400,.35);for(let i=0;i<16;i++)noise(t+i*s16,.03,'highpass',8000,i%2?.035:.06)}
+      if(b>1)for(let i=0;i<4;i++){const n=mel[(b*4+i)%12];if(n)voice('sawtooth',n+12,t+i*q,.02,.07,q*.9,{lp:2200,send:.5})}
+    }else{
+      tri.forEach(m=>voice('triangle',m+12,t,bar*.35,.06,bar*1.1,{lp:900,send:.8}));voice('sine',bass,t,.3,.18,bar);
+      for(let i=0;i<2;i++){const n=mel[(b*2+i)%12];if(n){voice('sine',n+12,t+i*q*2,.005,.09,bar*.9,{send:.9});voice('sine',n+31,t+i*q*2,.005,.02,bar*.4,{send:.9})}}
+    }}
+  if(style==='lofi'){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;f.frequency.value=2500;f.type='lowpass';g.gain.value=.02;s.connect(f);f.connect(g);g.connect(comp);s.start(t0);s.stop(end)}
+}
 const caption=()=>`My ${D.year} with ${edition(D)}: ${D.est?'≈':''}${short(D.tokens.total||D.sessions)} ${D.unit}. ${persona(D)}. Make yours: https://${SITE} #AIWrapped`;
 function socials(){const t=encodeURIComponent(caption()),u=encodeURIComponent('https://'+SITE);
   $('sx').href=`https://twitter.com/intent/tweet?text=${t}`;$('sli').href=`https://www.linkedin.com/sharing/share-offsite/?url=${u}`;$('swa').href=`https://wa.me/?text=${t}`;$('sth').href=`https://www.threads.net/intent/post?text=${t}`;$('sfb').href=`https://www.facebook.com/sharer/sharer.php?u=${u}`}
@@ -765,22 +842,32 @@ async function job(fn){if(busy)return;if(!window.html2canvas){msg($('smsg'),'The
   const btns=[...document.querySelectorAll('#post button,#post input')];busy=true;btns.forEach(b=>b.disabled=true);
   try{await fontsReady();measure();await fn()}catch(e){msg($('smsg'),'Could not make it: '+e.message,true)}finally{busy=false;btns.forEach(b=>b.disabled=false)}}
 const tag=()=>size==='story'?'':'-'+size;
-const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const layer=await textLayer(i),cv=document.createElement('canvas');[cv.width,cv.height]=SIZES[size];frame(cv.getContext('2d'),i,2.5,layer,false,true);
+const sheet=()=>{const cv=document.createElement('canvas');[cv.width,cv.height]=SIZES[size];return cv};
+const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const L=await textLayer(i),cv=sheet(),c=cv.getContext('2d');frame(c,L,2.5,false,true);if(size!=='story')overlay(c,null,L.fx.light);
   await deliver(await new Promise(r=>cv.toBlob(r,'image/png')),`my-ai-wrapped-${i+1}${tag()}.png`,'img',share)});
-const record=(list,dur,share)=>job(async()=>{
+const record=(list,dur,share)=>{const ac=music==='none'||(music==='own'&&!ownBuf)?null:actx();return job(async()=>{  // audio starts inside the click, or browsers keep it muted
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('this browser cannot record video. Try Chrome or Safari.');
   const sm=$('smsg'),layers=[];for(const i of list){msg(sm,`Preparing slide ${layers.length+1} of ${list.length}…`);layers.push(await textLayer(i))}
-  const mime=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  const [W,H]=SIZES[size],cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
-  const c=cv.getContext('2d'),rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
+  const film=size!=='story',cv=sheet(),W=cv.width,H=cv.height,c=cv.getContext('2d'),B=sheet(),b=B.getContext('2d');
+  cv.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px';document.body.append(cv);
+  const tracks=cv.captureStream(30).getVideoTracks();let bus=null;
+  if(ac){const dest=ac.createMediaStreamDestination();bus=ac.createGain();bus.connect(dest);tracks.push(...dest.stream.getAudioTracks())}
+  const mime=[...(ac?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus']:[]),'video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);
-  frame(c,list[0],0,layers[0],true,false,0,list.length,0);rec.start(250);const t0=performance.now(),total=list.length*dur;
+  const total=list.length*dur,X=.7;
+  // film sizes: a slow push-in on every shot and a cross-fade between shots, so it plays as one film, not a deck
+  const shot=(x,k,lt,fade,ta=1,art=true)=>{if(film){const s=1+.035*Math.min(1,lt/dur);x.save();x.translate(W/2,H/2);x.scale(s,s);x.translate(-W/2,-H/2)}frame(x,layers[k],lt,fade,false,ta,art);if(film)x.restore()};
+  shot(c,0,0,true);rec.start(250);if(ac)play(ac,bus,ac.currentTime+.03,total,list.length>1?dur:dur/2,music);const t0=performance.now();
   await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000,k=Math.floor(t/dur);if(k>=list.length)return res();const lt=t-k*dur;
-    frame(c,list[k],lt,layers[k],true,false,k,list.length,lt/dur);if(lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}
+    if(film&&k>0&&lt<X){const a=lt/X;shot(c,k-1,dur+lt,false,0);shot(b,k,lt,true,0);c.globalAlpha=a;c.drawImage(B,0,0);c.globalAlpha=1;  // art blends, words hand over: old out, then new in
+      shot(c,k-1,dur+lt,false,Math.max(0,1-2*a),false);shot(c,k,lt,true,Math.max(0,2*a-1),false)}
+    else{shot(c,k,lt,true);if(!film&&lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}}
+    if(film)overlay(c,t/total,layers[k].fx.light);
     msg(sm,`Recording… ${Math.ceil(total-t)} s left. Keep this tab open.`);requestAnimationFrame(step)};step()});
-  rec.stop();await stopped;cv.remove();
+  rec.stop();await stopped;cv.remove();bus?.disconnect();
   const ext=mime.includes('mp4')?'mp4':'webm';await deliver(new Blob(chunks,{type:mime.split(';')[0]}),list.length>1?`my-ai-wrapped-video${tag()}.${ext}`:`my-ai-wrapped-${list[0]+1}${tag()}.${ext}`,'video',share);
-  if(ext==='webm')msg(sm,$('smsg').textContent+' This browser saves .webm; Instagram wants .mp4, so record in Chrome 126+ or Safari for that.')});
+  if(ext==='webm')msg(sm,$('smsg').textContent+' This browser saves .webm; Instagram wants .mp4, so record in Chrome 126+ or Safari for that.')})};
 const all=()=>[...Array(N).keys()];
 $('shareCard').onclick=()=>shoot(N-1,true);$('shareStory').onclick=()=>record(all(),3.4,true);
 $('save').onclick=()=>shoot(cur);$('vidOne').onclick=()=>record([cur],5);$('vidAll').onclick=()=>record(all(),3.4);
