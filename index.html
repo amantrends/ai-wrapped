@@ -419,7 +419,7 @@ const rr=(c,x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);els
 function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hexA(col,a));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
 function ticks(c,x,y,w,h,L){c.beginPath();for(const [px,py,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){c.moveTo(px+sx*L,py);c.lineTo(px,py);c.lineTo(px,py+sy*L)}c.stroke()}
 const GR=document.createElement('canvas');GR.width=GR.height=160;{const x=GR.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=20}x.putImageData(im,0,0)}
-function grain(c,W,H,t){const o=Math.floor(t*18)*53%160;c.save();c.globalAlpha=.55;c.translate(-o,-(o*.7));c.fillStyle=c.createPattern(GR,'repeat');c.fillRect(o,o*.7,W,H);c.restore()}
+function grain(c,W,H,t){const o=Math.floor(t*15)*53%160;c.save();c.globalAlpha=.55;c.translate(-o,-(o*.7));c.fillStyle=c.createPattern(GR,'repeat');c.fillRect(o,o*.7,W,H);c.restore()}
 
 const SCN={
   none(){},
@@ -544,13 +544,13 @@ const SCN={
 const SPINS=['orbit','wave','pulse','scan','helix','matrix','braille','eq'];
 function spin(c,s,t,kind,lit,u){const cx=s.x+s.w/2,cy=s.y+s.h/2,d=Math.min(s.h/4.6,u*1.3),r=d*.3;c.fillStyle=lit;
   const P=(x,y,a)=>{c.globalAlpha=.13+.87*Math.max(0,Math.min(1,a));dot(c,x,y,r)};
-  if(kind==='orbit'){const n=10,R=d*1.6,hd=Math.floor(t*12)%n;for(let j=0;j<n;j++){const a=j/n*6.283;P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,1-((hd-j+n)%n)/4)}}
+  if(kind==='orbit'){const n=10,R=d*1.6,hd=t*12%n;for(let j=0;j<n;j++){const a=j/n*6.283;P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,1-((hd-j+n)%n)/4)}}
   else if(kind==='wave'){for(let i=0;i<7;i++){const hh=1+Math.floor((Math.sin(t*5+i*.8)+1)*1.6);for(let j=0;j<4;j++)P(cx+(i-3)*d,cy+(1.5-j)*d,j<hh?1:0)}}
   else if(kind==='pulse'){const ph=(t*1.6)%1.6;for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)P(cx+i*d,cy+j*d,1-Math.abs(Math.hypot(i,j)/2-ph)*2)}
   else if(kind==='scan'){const col=(t*7)%9-.5;for(let i=0;i<8;i++)for(let j=0;j<3;j++)P(cx+(i-3.5)*d,cy+(j-1)*d,1-Math.abs(i-col)/1.6)}
   else if(kind==='helix'){for(let i=0;i<9;i++){const a=t*4+i*.75,y=Math.sin(a)*d*1.2;P(cx+(i-4)*d,cy+y,(Math.cos(a)+1)/2);P(cx+(i-4)*d,cy-y,(1-Math.cos(a))/2)}}
   else if(kind==='matrix'){for(let i=0;i<7;i++)for(let j=0;j<3;j++)P(cx+(i-3)*d,cy+(j-1)*d,hsh(i,j,Math.floor(t*6))>.55?1:0)}
-  else if(kind==='braille'){const pts=[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,2],[0,1]],hd=Math.floor(t*10)%8;pts.forEach(([x,y],j)=>P(cx+(x-.5)*d*1.2,cy+(y-1.5)*d,1-((hd-j+8)%8)/3))}
+  else if(kind==='braille'){const pts=[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,2],[0,1]],hd=t*10%8;pts.forEach(([x,y],j)=>P(cx+(x-.5)*d*1.2,cy+(y-1.5)*d,1-((hd-j+8)%8)/3))}
   else{for(let i=0;i<5;i++){const hh=Math.abs(Math.sin(t*3.3+i*1.7))*4;for(let j=0;j<4;j++)P(cx+(i-2)*d,cy+(1.5-j)*d,j<hh?1:0)}}
   c.globalAlpha=1}
 function strip(c,s,t,v,ink,a1,i){const n=24,dx=s.w/n,r=Math.min(dx*.3,s.h*.4),lit=Math.max(1,Math.round(v*n));for(let j=0;j<n;j++){const on=j<lit;c.fillStyle=on&&j===lit-1?a1:ink;c.globalAlpha=on?.45+.55*(.5+.5*Math.sin(t*3-j*.4+i)):.12;dot(c,s.x+dx*j+dx/2,s.y+s.h/2,r)}c.globalAlpha=1}
@@ -821,10 +821,10 @@ const shoot=(i,share)=>job(async()=>{msg($('smsg'),'Making the image…');const 
 // Every frame is drawn and encoded at its exact time, so a slow phone or a hidden tab can't drop frames,
 // and the music sits on the picture to the sample. Returns null where the browser can't encode MP4 (H.264 + AAC).
 async function encodeFile(cv,paint,total,buf,start,sm){const FPS=30,MB=window.MB;
-  if(!window.VideoEncoder||!MB||!await MB.canEncodeVideo('avc',{width:cv.width,height:cv.height,bitrate:6e6}))return null;
+  if(!window.VideoEncoder||!MB||!await MB.canEncodeVideo('avc',{width:cv.width,height:cv.height,bitrate:8e6}))return null;
   if(buf&&!await MB.canEncodeAudio('aac',{numberOfChannels:2,sampleRate:buf.sampleRate}))return null;
   // the AAC encoder puts 2112 samples (44 ms at 48 kHz) of start-up padding before the music and players play it, so the picture holds that long
-  const D=buf?2112/48e3:0,out=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()}),vs=new MB.CanvasSource(cv,{codec:'avc',bitrate:6e6,keyFrameInterval:2});
+  const D=buf?2112/48e3:0,out=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()}),vs=new MB.CanvasSource(cv,{codec:'avc',bitrate:8e6,keyFrameInterval:2});
   out.addVideoTrack(vs,{frameRate:FPS});let as=null;if(buf){as=new MB.AudioBufferSource({codec:'aac',bitrate:192e3});out.addAudioTrack(as)}
   await out.start();
   if(as){const o=new OfflineAudioContext(2,Math.ceil(total*buf.sampleRate),buf.sampleRate);play(o,o.destination,0,total,buf,start);await as.add(await o.startRendering())}
@@ -837,11 +837,11 @@ const record=(list,dur,share)=>{const ac=music==='none'||(music==='own'&&!ownBuf
   const film=size!=='story',cv=sheet(),W=cv.width,H=cv.height,c=cv.getContext('2d'),B=sheet(),b=B.getContext('2d');
   const total=list.length*dur,X=.7,name=list.length>1?`my-ai-wrapped-video${tag()}`:`my-ai-wrapped-${list[0]+1}${tag()}`;
   // film sizes: a slow push-in on every shot and a cross-fade between shots, so it plays as one film, not a deck
-  const shot=(x,k,lt,fade,ta=1,art=true)=>{if(film){const s=1+.035*Math.min(1,lt/dur);x.save();x.translate(W/2,H/2);x.scale(s,s);x.translate(-W/2,-H/2)}frame(x,layers[k],lt,fade,false,ta,art);if(film)x.restore()};
+  const shot=(x,k,lt,fade,ta=1,art=true)=>{const s=1+.035*Math.min(1,lt/dur);x.save();x.translate(W/2,H/2);x.scale(s,s);x.translate(-W/2,-H/2);frame(x,layers[k],lt,fade,false,ta,art);x.restore()};
   const paint=t=>{const k=Math.min(list.length-1,Math.floor(t/dur)),lt=t-k*dur;
-    if(film&&k>0&&lt<X){const a=lt/X;shot(c,k-1,dur+lt,false,0);shot(b,k,lt,true,0);c.globalAlpha=a;c.drawImage(B,0,0);c.globalAlpha=1;  // art blends, words hand over: old out, then new in
+    if(k>0&&lt<X){const a=lt/X;shot(c,k-1,dur+lt,false,0);shot(b,k,lt,true,0);c.globalAlpha=a;c.drawImage(B,0,0);c.globalAlpha=1;  // art blends, words hand over: old out, then new in
       shot(c,k-1,dur+lt,false,Math.max(0,1-2*a),false);shot(c,k,lt,true,Math.max(0,2*a-1),false)}
-    else{shot(c,k,lt,true);if(!film&&lt<.18){c.fillStyle=`rgba(0,0,0,${1-lt/.18})`;c.fillRect(0,0,W,H)}}
+    else shot(c,k,lt,true);
     if(film)overlay(c,t/total,layers[k].fx.light)};
   const file=await encodeFile(cv,paint,total,buf,tr?.start||0,sm);
   if(file)return deliver(file,name+'.mp4','video',share);
