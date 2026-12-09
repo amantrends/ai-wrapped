@@ -540,6 +540,150 @@ const SCN={
     c.globalAlpha=1}
 };
 
+/* alternative designs: each slide has two or three, and the person's own year picks one (see traits) */
+const ease=(t,d)=>1-(1-Math.max(0,Math.min(1,t/d)))**3,mono=(c,u,s=1.9)=>{c.font=`500 ${u*s}px "JetBrains Mono",monospace`};
+Object.assign(SCN,{
+  // night owls: the year as a night sky, a star per active day, days in a row joined into constellations
+  stars(c,g){const [bx,by,bw,bh]=g.box,v=g.fx.data,N=v.length,u=g.u,a1=acc(),show=g.still?N:Math.min(N,Math.floor(N*g.t/2.2)),hz=by+bh*.9,K=Math.max(1,Math.ceil(N/30.5)),Rc=Math.min(bw/(K*.8),bh*.19),mo=i=>Math.floor(i/30.5),
+      P=i=>{const k=mo(i),cx=bx+Rc+(bw-2*Rc)*(K>1?k/(K-1):.5),cy=by+Rc*.9+(hz-by-Rc*2)*hsh(k,5),a=hsh(i,6)*6.2832,r=Rc*Math.sqrt(hsh(i,7));return[cx+Math.cos(a)*r,cy+Math.sin(a)*r*.8]};
+    c.strokeStyle=C.ivory;c.lineWidth=Math.max(1,u*.08);
+    for(let i=1;i<show;i++)if(v[i]&&v[i-1]&&mo(i)===mo(i-1)){const [x0,y0]=P(i-1),[x1,y1]=P(i);c.globalAlpha=.1+.25*Math.min(v[i],v[i-1]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+    for(let i=0;i<show;i++){const k=v[i];if(!k)continue;const [x,y]=P(i),tw=g.still?1:.72+.28*Math.sin(g.t*2.2+i*1.7);
+      if(k>.8)glow(c,x,y,u*(2+3*k),k>.97?a1:C.ivory,.22*tw);c.fillStyle=k>.97?a1:k>.6?C.ochre:C.ivory;c.globalAlpha=(.35+.65*k)*tw;dot(c,x,y,u*(.15+.55*k))}
+    const mx=bx+bw*.9,my=by+bh*.1,mr=Math.min(bw,bh)*.055;glow(c,mx,my,mr*3.2,C.ochre,.14);
+    c.save();c.beginPath();c.arc(mx,my,mr,0,6.2832);c.clip();c.beginPath();c.arc(mx,my,mr,0,6.2832);c.arc(mx+mr*.45,my-mr*.2,mr*.9,0,6.2832);c.fillStyle=C.ochre;c.globalAlpha=1;c.fill('evenodd');c.restore();
+    c.fillStyle=C.ivory;c.globalAlpha=.22;c.fillRect(bx,hz,bw,Math.max(1,u*.1));mono(c,u,1.7);c.textAlign='center';c.textBaseline='top';c.globalAlpha=.45;
+    (g.fx.rings||[]).forEach(([f,lab])=>{if(lab)c.fillText(lab,bx+bw*f,hz+u)});c.globalAlpha=1},
+  // a daily habit: the year woven like cloth, one tile per day, a thread through the busiest day of each week
+  weave(c,g){const [bx,by,bw,bh]=g.box,v=g.fx.data,N=v.length,u=g.u,a1=acc(),W7=Math.ceil(N/7),cs=Math.min(bw/W7,(bh-u*5)/7),ox=bx+(bw-cs*W7)/2,oy=by+(bh-u*5-cs*7)/2,pal=[C.sage,C.teal,C.ochre],e=g.still?1:ease(g.t,1.8);
+    for(let i=0;i<N;i++){const w=Math.floor(i/7),d=i%7;if(w>W7*e)break;const k=v[i],x=ox+w*cs,y=oy+d*cs,hz=(w+d)%2;
+      c.fillStyle=k?(k>.97?a1:pal[Math.min(2,Math.floor(k*3))]):C.ivory;c.globalAlpha=k?.35+.65*k:.07;
+      rr(c,x+cs*(hz?.06:.22),y+cs*(hz?.22:.06),cs*(hz?.88:.56),cs*(hz?.56:.88),cs*.2);c.fill()}
+    c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.18);c.lineJoin='round';c.globalAlpha=.9;c.beginPath();let st=0;
+    for(let w=0;w<W7&&w<=W7*e;w++){let bd=-1,bv=0;for(let d=0;d<7;d++){const k=v[w*7+d]||0;if(k>bv){bv=k;bd=d}}if(bd<0)continue;const x=ox+w*cs+cs/2,y=oy+bd*cs+cs/2;st++?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+    mono(c,u,1.7);c.fillStyle=C.ivory;c.globalAlpha=.45;c.textAlign='center';c.textBaseline='top';(g.fx.rings||[]).forEach(([f,lab])=>{if(lab)c.fillText(lab,ox+cs*W7*f,oy+cs*7+u*1.2)});c.globalAlpha=1},
+  // mostly reading: tokens as a galaxy, two arms spun out month by month
+  spiral(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw*.48,bh*.48/.62),u=g.u,a1=acc(),rot=g.t*.12,e=g.still?1:ease(g.t,2);
+    glow(c,cx,cy,R*.45,a1,.16);
+    for(let k=0;k<12;k++){const v=Math.sqrt(m[k]/mx),n=Math.round(10+70*v),top=m[k]===mx&&mx>1;
+      for(let j=0;j<n;j++){const f=(k+j/n)/12;if(f>e)break;for(const arm of [0,1]){const a=f*9.5+arm*Math.PI+rot,r=R*(.06+.94*f)+(hsh(k*97+j,arm)-.5)*R*.16*(.4+f);
+        c.fillStyle=top?a1:hsh(j,k,arm)<.3?C.cobalt:C.ivory;c.globalAlpha=(.2+.7*v)*(.65+.35*Math.sin(g.t*2+j));dot(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.62,u*(.12+.32*v*hsh(j,k)))}}}
+    c.globalAlpha=1;c.fillStyle=C.ivory;dot(c,cx,cy,u*.5)},
+  // a year that rose or fell: tokens laid down like rock, oldest month at the bottom
+  strata(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),u=g.u,a1=acc(),sq=m.map(v=>Math.sqrt(v/mx)),tot=sq.reduce((a,b)=>a+b,0)||1,H=bh*.88,P=60,e=g.still?1:ease(g.t,1.6),pal=[C.ivory,C.sage,C.teal,C.mist];
+    let prev=Array(P+1).fill(by+bh),cum=0;mono(c,u,1.7);c.textBaseline='middle';c.textAlign='left';c.lineWidth=Math.max(1,u*.08);
+    m.forEach((v,k)=>{if(!v)return;cum+=sq[k]/tot*H*e;const top=[],pk=v===mx;
+      for(let j=0;j<=P;j++)top.push(Math.min(prev[j]-u*.2,by+bh-cum+(vn(j/P*3+k*1.3,k*.7+g.t*.15,7)-.5)*u*7*(.4+sq[k])));
+      c.beginPath();for(let j=0;j<=P;j++)c.lineTo(bx+bw*j/P,top[j]);for(let j=P;j>=0;j--)c.lineTo(bx+bw*j/P,prev[j]);c.closePath();
+      c.fillStyle=pk?a1:pal[k%4];c.globalAlpha=pk?.85:.08+.4*sq[k];c.fill();
+      c.strokeStyle=C.ivory;c.globalAlpha=.3;c.beginPath();for(let j=0;j<=P;j++)c.lineTo(bx+bw*j/P,top[j]);c.stroke();
+      if(prev[8]-top[8]>u*2.4){c.fillStyle=pk?C.ink:C.ivory;c.globalAlpha=pk?.9:.6;c.fillText(MO[k].toUpperCase(),bx+u,(top[8]+prev[8])/2)}
+      prev=top});
+    c.globalAlpha=1},
+  // spiky or weekend years, on paper: each month a hill, busier months taller, the summit marked
+  contour(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),u=g.u,a1=acc(),e=g.still?1:ease(g.t,1.5);
+    const pts=m.map((v,k)=>({k,v:Math.sqrt(v/mx),x:bx+bw*(.08+.84*k/11),y:by+bh*(.28+.44*hsh(k,11))})).filter(p=>p.v>.05).sort((a,b)=>a.v-b.v);
+    c.save();c.beginPath();c.rect(bx,by,bw,bh);c.clip();c.lineWidth=Math.max(1,u*.1);
+    pts.forEach(p=>{const n=Math.max(1,Math.round(p.v*9*e)),top=m[p.k]===mx;
+      for(let r=1;r<=n;r++){const rad=u*1.7*r;c.beginPath();for(let j=0;j<=48;j++){const a=j/48*6.2832,w=1+.24*(vn(Math.cos(a)*1.5+p.k*3,Math.sin(a)*1.5+r*.35,9)-.5)+.03*Math.sin(a*3+g.t*.8);c.lineTo(p.x+Math.cos(a)*rad*w,p.y+Math.sin(a)*rad*w*.8)}
+        c.closePath();c.strokeStyle=top&&r===1?a1:C.ink;c.globalAlpha=top&&r===1?1:.1+.35*(1-r/(n+1));c.stroke()}
+      c.fillStyle=top?a1:C.ink;c.globalAlpha=top?1:.45;dot(c,p.x,p.y,u*(top?.6:.3))});
+    c.restore();const pk=pts[pts.length-1];
+    if(pk){mono(c,u);c.fillStyle=a1;c.globalAlpha=1;c.textAlign=pk.x>bx+bw*.7?'right':'left';c.textBaseline='bottom';c.fillText(`SUMMIT · ${MO[pk.k].toUpperCase()}`,pk.x+(pk.x>bx+bw*.7?-1:1)*u*1.2,pk.y-u*1.2)}
+    c.globalAlpha=1},
+  // one big topic: bubbles sized by how often you mentioned each
+  bubbles(c,g){const [bx,by,bw,bh]=g.box,ws=g.fx.words.slice(0,6),u=g.u,a1=acc();if(!ws.length)return;const mx=Math.max(...ws.map(w=>w.n||1)),sc=Math.min(bw,bh)*.42,pl=[];
+    ws.forEach((w,i)=>{const r=Math.max(u*3.4,Math.sqrt((w.n||1)/mx)*sc);
+      if(!i){pl.push({x:bx+bw/2,y:by+bh/2,r:Math.min(r,bh*.47),w,i});return}
+      for(let s=0;s<900;s++){const a=s*.61+i,d=pl[0].r+r+u*1.2+s*u*.12,x=pl[0].x+Math.cos(a)*d,y=pl[0].y+Math.sin(a)*d*.8;
+        if(x-r<bx||x+r>bx+bw||y-r<by||y+r>by+bh)continue;if(pl.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+r+u*1.2)){pl.push({x,y,r,w,i});break}}});
+    pl.forEach(p=>{const e=g.still?1:ease(g.t-.12*p.i,.7);if(!e)return;const y=p.y+(g.still?0:Math.sin(g.t*1.1+p.i*1.7)*u*.5),r=p.r*(.85+.15*e);
+      if(!p.i)glow(c,p.x,y,r*1.5,a1,.18*e);c.globalAlpha=e;c.fillStyle='rgba(239,234,224,.04)';dot(c,p.x,y,r);c.strokeStyle=p.i?'rgba(239,234,224,.3)':a1;c.lineWidth=Math.max(1,u*(p.i?.12:.22));c.beginPath();c.arc(p.x,y,r,0,6.2832);c.stroke();
+      const s=cap(p.w.w);let fz=Math.min(r*.5,u*9);c.font=`italic 400 ${fz}px "Instrument Serif",serif`;while(fz>u*1.6&&c.measureText(s).width>r*1.7){fz*=.9;c.font=`italic 400 ${fz}px "Instrument Serif",serif`}
+      c.fillStyle=p.i?C.ivory:a1;c.textAlign='center';c.textBaseline='middle';c.fillText(s,p.x,y-(p.w.n?fz*.12:0));
+      if(p.w.n&&r>u*4){mono(c,u,Math.min(1.9,r/u*.22));c.fillStyle=C.ivory;c.globalAlpha=.55*e;c.fillText(full(p.w.n),p.x,y+fz*.55)}});
+    c.globalAlpha=1},
+  // a steady year, on paper: a year dial, one petal per month
+  yearclock(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),u=g.u,a1=acc(),cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw*.34,bh*.4),r0=R*.22,e=g.still?1:ease(g.t,1.4),lab=new Map((g.fx.labels||[]).map(([i,w])=>[i,w]));
+    c.strokeStyle=C.ink;c.lineWidth=Math.max(1,u*.1);c.globalAlpha=.14;[.5,.75,1].forEach(f=>{c.beginPath();c.arc(cx,cy,r0+(R-r0)*f,0,6.2832);c.stroke()});
+    m.forEach((v,k)=>{const a0=-Math.PI/2+k/12*6.2832+.035,a2=a0+6.2832/12-.07,f=Math.sqrt(v/mx),r=r0+(R-r0)*f*e,top=v===mx&&v>0,am=(a0+a2)/2;
+      c.beginPath();c.arc(cx,cy,r,a0,a2);c.arc(cx,cy,r0,a2,a0,true);c.closePath();c.fillStyle=top?a1:C.ink;c.globalAlpha=top?.9:.05+.2*f;c.fill();c.strokeStyle=C.ink;c.globalAlpha=top?0:.35;c.stroke();
+      mono(c,u,1.8);c.textAlign='center';c.textBaseline='middle';c.fillStyle=C.ink;c.globalAlpha=.5;c.fillText(MO[k][0],cx+Math.cos(am)*(R+u*2.2),cy+Math.sin(am)*(R+u*2.2));
+      if(lab.has(k)){const x=cx+Math.cos(am)*(R+u*5),y=cy+Math.sin(am)*(R+u*5);c.font=`italic 400 ${u*3.8}px "Instrument Serif",serif`;c.textAlign=Math.cos(am)>.2?'left':Math.cos(am)<-.2?'right':'center';c.fillStyle=top?a1:C.ink;c.globalAlpha=1;c.fillText(lab.get(k),x,y)}});
+    if(!g.still){const a=-Math.PI/2+(g.t*.2%1)*6.2832;c.strokeStyle=a1;c.globalAlpha=.55;c.lineWidth=Math.max(1,u*.14);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.stroke()}
+    c.globalAlpha=1;c.fillStyle=a1;dot(c,cx,cy,u*.6)},
+  // big months: a skyline, one tower per month, the peak with its light on
+  skyline(c,g){const [bx,by,bw,bh]=g.box,m=g.fx.data,mx=Math.max(1,...m),pk=m.indexOf(mx),u=g.u,a1=acc(),cw=bw/12,gnd=by+bh-u*4,H=bh-u*10,e=g.still?1:ease(g.t,1.5),fl=u*1.15;
+    c.fillStyle=C.ivory;c.globalAlpha=.3;c.fillRect(bx,gnd,bw,Math.max(1,u*.12));mono(c,u,2.1);
+    m.forEach((v,k)=>{const x=bx+k*cw+cw*.14,w=cw*.72,top=k===pk,n=Math.max(1,Math.floor(H*Math.sqrt(v/mx)*e/fl));
+      for(let f=0;f<n;f++){const y=gnd-(f+1)*fl;for(let j=0;j<3;j++){const lit=Math.max(0,Math.min(1,(hsh(k,f,j)-(top?.15:.5))*4+.25*Math.sin(g.t*.9+f*1.3+j*2.1+k)));
+        c.fillStyle=top?a1:C.ivory;c.globalAlpha=.07+(top?.85:.45)*lit;c.fillRect(x+j*w/3+w*.05,y+fl*.2,w/3-w*.1,fl*.6)}}
+      c.globalAlpha=top?1:.45;c.fillStyle=top?a1:C.ivory;c.textAlign='center';c.textBaseline='top';c.fillText(MO[k][0],x+w/2,gnd+u);
+      if(top){const ty=gnd-n*fl;c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.18);c.beginPath();c.moveTo(x+w/2,ty);c.lineTo(x+w/2,ty-u*3);c.stroke();c.globalAlpha=.55+.45*Math.sin(g.t*3);dot(c,x+w/2,ty-u*3,u*.45);
+        c.globalAlpha=1;c.textAlign=k>8?'right':'left';c.textBaseline='bottom';c.fillText(`PEAK · ${MO[k].toUpperCase()}`,k>8?x+w:x,ty-u*4.2)}});
+    c.globalAlpha=1},
+  // work in bursts: projects on a radar, nearer the centre = more of your time
+  radar(c,g){const [bx,by,bw,bh]=g.box,u=g.u,a1=acc(),cx=bx+bw*.6,cy=by+bh*.5,R=Math.min(bw*.36,bh*.47),sw=((g.still?.12:g.t*.08)%1)*6.2832,sh=g.fx.shares||[];
+    c.strokeStyle=C.ivory;c.lineWidth=Math.max(1,u*.1);for(let r=1;r<=4;r++){c.globalAlpha=.12;c.beginPath();c.arc(cx,cy,R*r/4,0,6.2832);c.stroke()}
+    c.globalAlpha=.1;c.beginPath();c.moveTo(cx-R,cy);c.lineTo(cx+R,cy);c.moveTo(cx,cy-R);c.lineTo(cx,cy+R);c.stroke();
+    if(c.createConicGradient){const gr=c.createConicGradient(sw-1.1,cx,cy),f=1.1/6.2832;gr.addColorStop(0,hexA(a1,0));gr.addColorStop(f,hexA(a1,.3));gr.addColorStop(Math.min(1,f+.002),hexA(a1,0));gr.addColorStop(1,hexA(a1,0));c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill()}
+    c.strokeStyle=a1;c.globalAlpha=.85;c.lineWidth=Math.max(1,u*.18);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(sw)*R,cy+Math.sin(sw)*R);c.stroke();
+    const bl=[...sh.map((s,i)=>({a:hsh(i,21)*6.2832,d:.25+.65*(1-s),s,i})),...Array.from({length:16},(_,j)=>({a:hsh(j,31)*6.2832,d:.15+.8*hsh(j,32),s:0,i:-1}))];
+    mono(c,u,1.7);c.textAlign='left';c.textBaseline='middle';
+    bl.forEach(b=>{const x=cx+Math.cos(b.a)*R*b.d,y=cy+Math.sin(b.a)*R*b.d,age=(((sw-b.a)%6.2832)+6.2832)%6.2832/6.2832,lit=g.still?.6:Math.max(0,1-age*1.5);
+      if(b.i>=0){glow(c,x,y,u*(2+4*b.s),a1,.08+.3*lit);c.fillStyle=b.i?C.ivory:a1;c.globalAlpha=.55+.45*lit;dot(c,x,y,u*(.5+1.2*b.s));c.globalAlpha=.6;c.fillText(`P-${pad(b.i+1)}`,x+u*(1.3+1.2*b.s),y)}
+      else{c.fillStyle=C.ivory;c.globalAlpha=.07+.4*lit;dot(c,x,y,u*.22)}});
+    c.globalAlpha=1},
+  // builders: one block per thing you made, stacked into a little pyramid
+  cubes(c,g){const [bx,by,bw,bh]=g.box,u=g.u,a1=acc(),n=Math.max(1,Math.min(10,g.fx.n||6)),s=Math.min(bw/9,bh/6.2),w=s*.87,cx=bx+bw/2,base=by+bh*.62+s*1.2,sp=[];
+    for(let row=0,k=0;row<4&&k<n;row++)for(let j=0;j<4-row&&k<n;j++,k++)sp.push([j-(3-row)/2,row]);
+    const F=(pts,col,a)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.globalAlpha=a;c.fill();c.strokeStyle='#0B0B0C';c.globalAlpha=1;c.stroke()};
+    c.lineWidth=Math.max(1,u*.15);c.lineJoin='round';
+    sp.forEach(([gx,row],k)=>{const e=g.still?1:ease(g.t-.16*k,.55);if(!e)return;const x=cx+gx*2*w,y=base-row*s-(1-e)*s*2.5,col=k===sp.length-1?a1:C.ivory,a=e*(k===sp.length-1?1:.9);
+      F([[x,y-s],[x+w,y-s*.5],[x,y],[x-w,y-s*.5]],col,a);F([[x-w,y-s*.5],[x,y],[x,y+s],[x-w,y+s*.5]],col,a*.5);F([[x,y],[x+w,y-s*.5],[x+w,y+s*.5],[x,y+s]],col,a*.28)});
+    c.globalAlpha=1},
+  // early birds and night owls: how you talk as a row of VU meters
+  meters(c,g){const [bx,by,bw,bh]=g.box,ws=g.fx.words,u=g.u,a1=acc();if(!ws.length)return;const n=ws.length,mx=Math.max(...ws.map(w=>w[1])),rows=n>3?2:1,cols=Math.ceil(n/rows),cw=bw/cols,rh=bh/rows,R=Math.min(cw*.4,rh*.46),e=g.still?1:ease(g.t,1.2);
+    ws.forEach(([lab,v],i)=>{const row=Math.floor(i/cols),inRow=row?n-cols:cols,cx=bx+bw/2+(i-row*cols-(inRow-1)/2)*cw,cy=by+rh*row+rh*.62,f=Math.pow(v/mx,.6),wob=g.still?0:.03*Math.sin(g.t*5+i*1.9)+.015*Math.sin(g.t*11+i),ang=Math.PI*(1.15+.7*Math.max(0,Math.min(1,f*e+wob)));
+      c.lineWidth=Math.max(1,u*.12);c.strokeStyle=C.ivory;c.globalAlpha=.25;c.beginPath();c.arc(cx,cy,R,Math.PI*1.15,Math.PI*1.85);c.stroke();
+      for(let k=0;k<=10;k++){const a=Math.PI*(1.15+.07*k),hot=k>=8,L=k%5?.93:.86;c.strokeStyle=hot?a1:C.ivory;c.globalAlpha=hot?.85:.4;c.beginPath();c.moveTo(cx+Math.cos(a)*R*L,cy+Math.sin(a)*R*L);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.stroke()}
+      c.strokeStyle=f>.85?a1:C.ivory;c.lineWidth=Math.max(1,u*.2);c.globalAlpha=1;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(ang)*R*.97,cy+Math.sin(ang)*R*.97);c.stroke();c.fillStyle=a1;dot(c,cx,cy,u*.5);
+      c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=C.ivory;c.font=`400 ${Math.min(u*4.6,cw*.3)}px "Instrument Serif",serif`;c.fillText(full(v),cx,cy+u*5);
+      mono(c,u,Math.min(1.8,cw/u*.1));c.globalAlpha=.55;c.fillText(`“${lab.toUpperCase()}”`,cx,cy+u*8)});
+    c.globalAlpha=1},
+  // early birds and night owls: a 24-hour clock, each hour a ray as long as you used it, the night shaded
+  clock24(c,g){const [bx,by,bw,bh]=g.box,hm=g.fx.data,u=g.u,a1=acc(),pk=g.fx.pk,hr=Array.from({length:24},(_,h)=>hm.reduce((a,r)=>a+r[h],0)),mx=Math.max(1,...hr),cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw,bh)*.44,r0=R*.26,e=g.still?1:ease(g.t,1.3),A=h=>-Math.PI/2+h/24*6.2832;
+    c.strokeStyle=C.cobalt;c.globalAlpha=.35;c.lineWidth=u*1.2;c.beginPath();c.arc(cx,cy,R+u*1.2,A(21),A(28));c.stroke();c.lineWidth=Math.max(1,u*.1);c.strokeStyle=C.ivory;for(let h=0;h<24;h++){const a=A(h);c.globalAlpha=h%6?.15:.4;c.beginPath();c.moveTo(cx+Math.cos(a)*r0*.8,cy+Math.sin(a)*r0*.8);c.lineTo(cx+Math.cos(a)*r0*(h%6?.88:.7),cy+Math.sin(a)*r0*(h%6?.88:.7));c.stroke()}
+    hr.forEach((v,h)=>{const f=Math.sqrt(v/mx)*e,n=Math.max(1,Math.round(f*12)),a=A(h+.5),top=pk&&h===pk.hour;
+      for(let k=0;k<n;k++){const r=r0+(R-r0)*(k+.5)/12;c.fillStyle=top?a1:C.ivory;c.globalAlpha=top?1:.2+.65*f*(1-k/16);dot(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*(.28+.3*f))}});
+    mono(c,u);c.fillStyle=C.ivory;c.globalAlpha=.45;c.textAlign='center';c.textBaseline='middle';[0,6,12,18].forEach(h=>c.fillText(pad(h),cx+Math.cos(A(h))*(R+u*2.6),cy+Math.sin(A(h))*(R+u*2.6)));
+    if(pk){const a=A(pk.hour+.5)+(g.still?0:.05*Math.sin(g.t*1.5));c.strokeStyle=a1;c.lineWidth=Math.max(1,u*.22);c.globalAlpha=1;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*r0*.85,cy+Math.sin(a)*r0*.85);c.stroke()}
+    c.globalAlpha=1;c.fillStyle=a1;dot(c,cx,cy,u*.55)},
+  // not a terminal person: your tools as planets, the biggest orbiting closest
+  orbit(c,g){const [bx,by,bw,bh]=g.box,u=g.u,a1=acc(),sh=(g.fx.shares||[]).slice(0,5),cx=bx+bw/2,cy=by+bh/2,R=Math.min(bw*.46,bh*.74);
+    glow(c,cx,cy,u*8,a1,.25);c.fillStyle=a1;c.globalAlpha=1;dot(c,cx,cy,u*1.5);
+    sh.forEach((s,i)=>{const r=R*(.3+.7*(i+1)/sh.length),a=hsh(i,41)*6.2832+(g.still?0:g.t*.45/(1+i*.6));
+      c.strokeStyle=C.ivory;c.lineWidth=Math.max(1,u*.08);c.globalAlpha=.3;c.setLineDash([u*.3,u*.7]);c.beginPath();c.ellipse(cx,cy,r,r*.62,0,0,6.2832);c.stroke();c.setLineDash([]);
+      c.fillStyle=i?C.ivory:C.ochre;c.globalAlpha=.9;dot(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.62,u*(.5+2*Math.sqrt(s)))});
+    c.globalAlpha=1},
+  // in bursts: the year as a heartbeat, one beat per week, as tall as that week was busy
+  pulse(c,g){const [bx,by,bw,bh]=g.box,w0=g.fx.data,gs=Math.max(1,Math.ceil(w0.length/26)),wk=Array.from({length:Math.ceil(w0.length/gs)},(_,i)=>Math.max(...w0.slice(i*gs,i*gs+gs))**1.6),u=g.u,a1=acc(),n=wk.length||1,cy=by+bh*.6,A=bh*.45,P=n*8,e=g.still?1:ease(g.t,2.4);
+    c.strokeStyle=C.ivory;c.lineWidth=Math.max(1,u*.06);c.globalAlpha=.07;for(let i=0;i<=12;i++){c.beginPath();c.moveTo(bx+bw*i/12,by);c.lineTo(bx+bw*i/12,by+bh);c.stroke()}
+    const Y=j=>{const v=wk[Math.floor(j/8)]||0,p=j%8;return cy-(p===3?A*v:p===4?-A*v*.35:p===2?A*v*.1:0)},X=j=>bx+bw*j/P,end=Math.round(P*e);
+    c.lineWidth=Math.max(1,u*.18);c.lineJoin='round';c.strokeStyle=a1;c.globalAlpha=1;c.beginPath();for(let j=0;j<=end;j++)j?c.lineTo(X(j),Y(j)):c.moveTo(X(0),Y(0));c.stroke();
+    const hd=e<1?end:Math.round(((g.t-2.4)*.12%1)*P);glow(c,X(hd),Y(hd),u*4,a1,.45);c.fillStyle=C.ivory;dot(c,X(hd),Y(hd),u*.5);c.globalAlpha=1}
+});
+
+/* what kind of year it was: these pick each slide's design, so two people rarely get the same set */
+function traits(d){const pk=peak(d),hr=pk?pk.hour:14,s=a=>a.reduce((x,y)=>x+y,0),m=d.months,f=m.findIndex(v=>v>0),l=m.length-1-[...m].reverse().findIndex(v=>v>0),act=f<0?[]:m.slice(f,l+1),hf=Math.floor(act.length/2),
+    h1=s(act.slice(0,hf)),h2=s(act.slice(act.length-hf)),mean=s(act)/(act.length||1),cv=mean?Math.sqrt(s(act.map(v=>(v-mean)**2))/act.length)/mean:0;
+  let we=0,all=0;(d.heat||[]).forEach((r,i)=>r.forEach(v=>{all+=v;if(i>=5)we+=v}));
+  const dd=d.days||[],a=dd.findIndex(v=>v>0),b=dd.length-1-[...dd].reverse().findIndex(v=>v>0),span=a<0?0:b-a+1,on=a<0?0:dd.slice(a,b+1).filter(v=>v>0).length,
+    t=d.tokens,cache=t.total?(t.cache_read||0)/t.total:0,write=t.total?(t.output||0)/t.total:0,tp=d.topics.slice(0,6),tsum=s(tp.map(x=>x.n||0));
+  return{clock:pk&&(pk.night>=30||hr>=21||hr<4)?'night':hr<11?'early':'day',arc:act.length<3?'steady':cv>1?'spiky':h2>h1*1.5?'rising':h1>h2*1.5?'fading':cv<.45?'steady':'spiky',
+    habit:span>=14&&on/span>=.6?'daily':'bursts',week:all&&we/all>.36?'weekend':'weekday',mix:cache>.5?'reader':write>.12?'writer':'talker',focus:tsum&&(tp[0]?.n||0)/tsum>.33?'one':'many'}}
+const TRAIT={night:'Night owl',early:'Early riser',day:'Day shift',rising:'Rising year',fading:'Fast start',steady:'Steady year',spiky:'Big bursts',daily:'Daily habit',bursts:'In bursts',reader:'Mostly reading',writer:'Mostly writing',talker:'Mostly talking'};
+
 /* small animated pieces */
 const SPINS=['orbit','wave','pulse','scan','helix','matrix','braille','eq'];
 function spin(c,s,t,kind,lit,u){const cx=s.x+s.w/2,cy=s.y+s.h/2,d=Math.min(s.h/4.6,u*1.3),r=d*.3;c.fillStyle=lit;
@@ -609,59 +753,59 @@ function weekly(d){let a=d.days.length?Array.from({length:Math.ceil(d.days.lengt
 /* slides */
 function slides(d){
   const A=h(edition(d)),U=d.unit,T=d.tokens.total,pk=peak(d),P=persona(d),nm=h(nameOverride||d.name),est=d.est?'≈':'',sk=hide||!d.topics.length,cc=['claude-code','codex','sample'].includes(d.src);
-  const mx=Math.max(...d.months),pi=d.months.indexOf(mx),S=[],add=(fx,html)=>S.push([fx,html]),kick=s=>`<p class="kick">${s}</p>`;
+  const tr=traits(d),mx=Math.max(...d.months),pi=d.months.indexOf(mx),S=[],add=(fx,html)=>S.push([fx,html]),kick=s=>`<p class="kick">${s}</p>`;
   // 1 cover: the year as a sunflower of days
-  add({kind:'bloom',...dayVals(d)},`<div class="art"></div>${kick(`${nm?nm+'’s year':'Your year'} with ${A}`)}
+  add({kind:tr.clock==='night'?'stars':tr.habit==='daily'?'weave':'bloom',...dayVals(d)},`<div class="art"></div>${kick(`${nm?nm+'’s year':'Your year'} with ${A}`)}
     <h2 class="h1"><i>A year,</i> one seed a day, from ${full(d.prompts||d.sessions)} ${d.prompts?'prompts':'chats'}.</h2><div class="rule"></div>
     <div class="trio"><div><b>${est}${short(T||d.sessions)}</b><span>${U}</span></div><div><b>${full(d.sessions)}</b><span>${cc?'sessions':'chats'}</span></div><div><b>${full(d.active)}</b><span>active days</span></div></div>`);
   // 2 tokens: the dot wave
   if(T){const parts=[['Output',d.tokens.output],['Cache read',d.tokens.cache_read],['Cache write',d.tokens.cache_write],['Input',d.tokens.input]].filter(p=>p[1]);
-    add({kind:'wave',data:d.months},`<div class="art"></div>${kick('Tokens through '+A)}<p class="hero">${est}${short(T)}</p>
+    add({kind:tr.mix==='reader'?'spiral':/rising|fading/.test(tr.arc)?'strata':'wave',data:d.months},`<div class="art"></div>${kick('Tokens through '+A)}<p class="hero">${est}${short(T)}</p>
     <p class="txt">${est}${full(T)} tokens, read and written. About ${T*.75>=9e4?full(T*.75/9e4)+' novels':full(Math.max(1,T*.75/300))+' pages'} of text.</p>
     ${parts.length>1?`<div class="minis">${parts.map(([k,v])=>`<div><span>${k}</span><b>${short(v)}</b></div>`).join('')}</div>`:''}`)}
   // 3 numbers: editorial
   const nums=[d.cost&&['$'+full(d.cost),'at API prices',.82],d.lines.added&&['+'+short(d.lines.added),'lines of code',.64],d.think&&[Math.round(d.think)+'h','AI thinking time',.46],d.prompts&&[full(d.prompts),'prompts typed',.72],d.files.created&&[full(d.files.created),'new files',.38],d.commands&&[short(d.commands),'commands run',.56]].filter(Boolean).slice(0,4);
-  if(nums.length>=2)add({kind:'rings',light:1},`<div class="art"></div>${kick('By the numbers')}<h2 class="h1"><i>A big</i> year.</h2>
+  if(nums.length>=2)add({kind:tr.arc==='spiky'||tr.week==='weekend'?'contour':'rings',light:1,data:d.months},`<div class="art"></div>${kick('By the numbers')}<h2 class="h1"><i>A big</i> year.</h2>
     <div class="ed">${nums.map(([b,s,v])=>`<div><b>${b}</b><span>${s}</span><i class="slot strip" data-slot="strip" data-v="${v}"></i></div>`).join('')}</div>`);
   // 4 topics: a periodic table of what you talked about
   if(!sk){const t3=d.topics.slice(0,3);
-    add({kind:'table',words:d.topics.slice(0,5)},`<div class="art"></div>${kick('What you talked about')}<h2 class="h1"><i>Mostly,</i> ${h(t3[0].w)}.</h2>
+    add({kind:tr.focus==='one'?'bubbles':'table',words:d.topics.slice(0,5)},`<div class="art"></div>${kick('What you talked about')}<h2 class="h1"><i>Mostly,</i> ${h(t3[0].w)}.</h2>
     <p class="txt">Tracked across ${full(d.prompts||d.sessions)} prompts. ${t3.map(t=>`${h(cap(t.w))}${t.n?' '+full(t.n):''}`).join(' · ')}.</p>`)}
   // 5 months: paper list
   const mts=d.month_topics.map((w,i)=>[i,w]).filter(([,w])=>w.length);
   const lab=[];d.months.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).forEach(([v,i])=>{if(v&&d.month_topics[i][0]&&lab.length<3&&lab.every(([j])=>Math.abs(i-j)>=3))lab.push([i,cap(d.month_topics[i][0])])});
-  if(!sk&&mts.length>=3)add({kind:'ridges',light:1,data:d.months,labels:lab},`<div class="art"></div>${kick('Month by month')}<h2 class="h1"><i>Your year,</i> in topics.</h2>
+  if(!sk&&mts.length>=3)add({kind:tr.arc==='steady'?'yearclock':'ridges',light:1,data:d.months,labels:lab},`<div class="art"></div>${kick('Month by month')}<h2 class="h1"><i>Your year,</i> in topics.</h2>
     <div class="mlist">${mts.slice(-5).map(([i,w])=>`<div><span>${MO[i]}</span><b>${h(cap(w[0]))}${w[1]?` <i>& ${h(w[1])}</i>`:''}</b><i class="slot strip" data-slot="strip" data-v="${mx?(d.months[i]/mx).toFixed(2):.5}"></i></div>`).join('')}</div>`);
   // 6 heaviest month: pixel blocks
-  if(mx)add({kind:'blocks',data:d.months},`<div class="art"></div>${kick('Heaviest month')}<p class="hero it" style="font-size:${MOF[pi].length>7?21:27}cqw">${MOF[pi]}</p>
+  if(mx)add({kind:tr.arc==='spiky'||tr.arc==='rising'?'skyline':'blocks',data:d.months},`<div class="art"></div>${kick('Heaviest month')}<p class="hero it" style="font-size:${MOF[pi].length>7?21:27}cqw">${MOF[pi]}</p>
     <p class="txt">${est}${short(mx)} ${U}, ${Math.round(mx*100/(d.months.reduce((a,b)=>a+b,0)||1))}% of your year.${d.big.tokens?` Biggest single day: ${h(new Date(d.big.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}))}.`:''}</p>`);
   // 7 projects: release cards
   if(d.projects.length){const ps=d.projects.slice(0,4),tot=d.projects.reduce((a,p)=>a+p.tokens,0)||1;
-    add({kind:'grid'},`<div class="art"></div>${kick('Top '+(cc?'projects':'chats'))}<h2 class="h1"><i>Where the</i> hours went.</h2>
+    add({kind:tr.habit==='bursts'?'radar':'grid',shares:ps.map(p=>p.tokens/tot)},`<div class="art"></div>${kick('Top '+(cc?'projects':'chats'))}<h2 class="h1"><i>Where the</i> hours went.</h2>
     <div class="cards2">${ps.map((p,i)=>`<div class="card"><i class="slot pix" data-slot="pix" data-seed="${i}"></i><b>${h(pname(p.name,i))}</b><span>${p.tokens?Math.round(p.tokens*100/tot)+'% · ':''}${full(p.sessions)} ${cc?'sessions':'messages'}</span><div class="btns"><em>${i?'Open':'No. 1'}</em><u>What’s new</u></div></div>`).join('')}</div>`)}
   // 8 built: loaders made of text
   const built=(d.built.length?d.built:d.projects.map(p=>p.name)).slice(0,8);
   if(built.length&&!hide){const st=[d.lines.added&&`+${short(d.lines.added)} lines`,d.files.created&&`${full(d.files.created)} new files`].filter(Boolean);
-    add({kind:'orb'},`<div class="art"></div>${kick(`${built.length} thing${built.length>1?'s':''} · made with ${A}`)}<h2 class="h1">Things you <i>made real.</i></h2>
+    add({kind:/Builder/.test(P)?'cubes':'orb',n:built.length},`<div class="art"></div>${kick(`${built.length} thing${built.length>1?'s':''} · made with ${A}`)}<h2 class="h1">Things you <i>made real.</i></h2>
     <div class="spins">${built.map((t,i)=>`<div class="card"><i class="slot spin" data-slot="spin" data-seed="${i}"></i><span>${h(t)}</span></div>`).join('')}</div>${st.length?`<p class="pill">${st.join(' · ')}</p>`:''}`)}
   // 9 how you talk: chat
   const tk=d.talk;
   if(tk.questions||tk.please||tk.why){
     const said=[['please',tk.please],['why',tk.why],['fix',tk.fix],['thanks',tk.thanks],['wow',tk.wow],['sorry',tk.sorry]].filter(w=>w[1]).slice(0,5);
-    add({kind:'voice',words:said},`<div class="art"></div>${kick('How you talk to '+A)}<h2 class="h1">${full(tk.questions)} <i>questions asked.</i></h2>
+    add({kind:tr.clock!=='day'?'meters':'voice',words:said},`<div class="art"></div>${kick('How you talk to '+A)}<h2 class="h1">${full(tk.questions)} <i>questions asked.</i></h2>
     <p class="txt">${d.opener?`Most of your prompts start with “${h(cap(d.opener))}…”. `:''}${said.some(w=>w[0]==='please'||w[0]==='why')?`You ${[tk.please&&`said please ${full(tk.please)} times`,tk.why&&`asked why ${full(tk.why)} times`].filter(Boolean).join(' and ')}.`:''}</p>`)}
   // 10 when: dot heatmap
-  if(pk)add({kind:'heat',data:d.heat,pk},`<div class="art"></div>${kick('When you show up')}<p class="hero" style="font-size:15cqw">${DAYS[pk.day]}s, <i class="accent">${hr12(pk.hour)}</i></p>
+  if(pk)add({kind:tr.clock!=='day'?'clock24':'heat',data:d.heat,pk},`<div class="art"></div>${kick('When you show up')}<p class="hero" style="font-size:15cqw">${DAYS[pk.day]}s, <i class="accent">${hr12(pk.hour)}</i></p>
     <p class="txt">${pk.night}% of your prompts come after 9 PM.${d.streak>1?` Longest streak: ${d.streak} days in a row.`:''}</p>`);
   // 11 stack: terminal
   if(d.tools.length||d.models.length){const merged={};d.tools.forEach(x=>{const k=toolName(x.name);merged[k]=(merged[k]||0)+x.n});const tt=Object.values(merged).reduce((a,b)=>a+b,0)||1,mt=Object.entries(merged).slice(0,4),mm=d.models.reduce((a,m)=>a+m.tokens,0)||1;
     const lines=[`$ wrapped --year ${d.year}`,...mt.map(([k,v])=>`$ run ${k.toLowerCase().replace(/ /g,'-')}  // ${Math.round(v*100/tt)}%`),...(d.langs.length?[`$ lang ${d.langs.slice(0,4).map(l=>langName(l.ext).toLowerCase()).join(' ')}`]:[]),...d.models.slice(0,2).map(m=>`$ model ${prettyModel(m.name).toLowerCase().replace(/ /g,'-')}  // ${Math.round(m.tokens*100/mm)}%`)];
-    add({kind:'orb',lines},`<div class="art"></div>${kick(cc?'How you built it':'What you used')}<div class="term"><div class="tb"><i></i><i></i><i></i><span>${cc?'zsh':'features'} — wrapped</span></div><i class="slot termslot" data-slot="term"></i></div>
+    add({kind:/Operator/.test(P)?'orb':'orbit',lines,shares:Object.values(merged).sort((a,b)=>b-a).slice(0,5).map(v=>v/tt)},`<div class="art"></div>${kick(cc?'How you built it':'What you used')}<div class="term"><div class="tb"><i></i><i></i><i></i><span>${cc?'zsh':'features'} — wrapped</span></div><i class="slot termslot" data-slot="term"></i></div>
     <h2 class="h1">${mt[0]?h(mt[0][0]):'Conversation'}, <i>mostly.</i></h2>${mt.length?`<div class="minis">${mt.map(([k,v])=>`<div><span>${h(k)}</span><b>${Math.round(v*100/tt)}%</b></div>`).join('')}</div>`:''}`)}
   // 12 share
   const p0=d.projects[0],cells=[[est+short(T||d.sessions),U],[mx?MOF[pi]:'','heaviest month'],[!hide&&p0?pname(p0.name,0):'','No. 1 project'],[!sk&&d.topics[0]?cap(d.topics[0].w):'','top topic'],[d.streak>1?d.streak+' days':'','longest streak']].filter(c=>c[0]).slice(0,4);
-  add({kind:'tree',data:weekly(d)},`<div class="art"></div>${kick(`${nm?nm+'’s':'My'} ${d.year} with ${A}`)}<h2 class="h1 it">${h(P)}</h2><div class="rule"></div>
-    <div class="quad">${cells.map(([b,s])=>`<div><b>${h(b)}</b><span>${h(s)}</span></div>`).join('')}</div><p class="pill">Make yours · ${SITE}</p>`);
+  add({kind:tr.habit==='bursts'?'pulse':'tree',data:weekly(d)},`<div class="art"></div>${kick(`${nm?nm+'’s':'My'} ${d.year} with ${A}`)}<h2 class="h1 it">${h(P)}</h2><div class="rule"></div>
+    <div class="quad">${cells.map(([b,s])=>`<div><b>${h(b)}</b><span>${h(s)}</span></div>`).join('')}</div><p class="kick dz">Designed by your year · ${[tr.clock,tr.arc,tr.habit,tr.mix].map(k=>TRAIT[k]).join(' · ')}</p><p class="pill">Make yours · ${SITE}</p>`);
   N=S.length;
   FX=S.map(([fx])=>({...fx,box:[.07,.12,.86,.4],slots:[]}));
   return S.map(([fx,html],i)=>`<section class="slide${fx.light?' lt':''}" aria-label="Slide ${i+1} of ${N}"><canvas class="fx" aria-hidden="true"></canvas>

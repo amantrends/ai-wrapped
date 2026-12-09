@@ -27,6 +27,19 @@ Works with Claude Code, Codex, ChatGPT, Claude, Gemini and DeepSeek. For Perplex
 | How you built it | Terminal, browser, images, web search: the features you used most |
 | Share card | Your persona and your year, ready to post |
 
+No two people get the same deck. The page reads the shape of your year and picks each slide's art from it:
+
+| Your year | Art you get |
+|---|---|
+| Night owl (most prompts after 9 PM) | Constellations with a moon on the cover, a 24-hour clock for "when you show up" |
+| Early riser or daily habit | Woven daily threads, a year dial, a tree on the share card |
+| Rising or fading year | Folded strata for tokens, a skyline for your heaviest month |
+| Spiky or weekend-heavy year | Contour map for your numbers, a heartbeat line on the share card |
+| Mostly reading (lots of cached context) | A spiral galaxy of tokens |
+| One big topic | Bubbles sized by how much you talked about each |
+
+The share card lists the traits that designed your deck.
+
 Save any slide, or the whole story as one video, in four sizes. Each size gets its own layout, not a phone card in a frame:
 
 | Size | Fits | Layout |
